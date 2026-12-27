@@ -4,6 +4,8 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>
@@ -59,6 +61,15 @@
         
         <key>NSLocationWhenInUseUsageDescription</key>
         <string>UniTracks verwendet den Standort, um während der Aufnahme deine aktuelle Position zu erfassen.</string>
+
+        <key>NSBluetoothAlwaysUsageDescription</key>
+        <string>UniTracks verwendet kein Bluetooth. Die Angabe ist nur wegen eingebundener Systembibliotheken erforderlich; die Berechtigung wird nicht angefragt.</string>
+
+        <key>NSMotionUsageDescription</key>
+        <string>UniTracks verwendet keine Bewegungsdaten. Die Angabe ist nur wegen eingebundener Systembibliotheken erforderlich; die Berechtigung wird nicht angefragt.</string>
+
+        <key>NSSpeechRecognitionUsageDescription</key>
+        <string>UniTracks verwendet keine Spracherkennung. Die Angabe ist nur wegen eingebundener Systembibliotheken erforderlich; die Berechtigung wird nicht angefragt.</string>
         
         <key>UIBackgroundModes</key>
         <array>
