@@ -28,7 +28,7 @@ VERGLEICHEN
 UniTracks erkennt, wenn du dieselbe Strecke noch einmal läufst. Vergleiche bis zu acht Trips auf einmal, mit Rangliste, Kilometerzeiten und Höhenprofil.
 
 DRANBLEIBEN
-Sammle Erfahrungspunkte, Erfolge und Münzen mit jeder Aktivität. Damit baust du im Spiel-Tab eine kleine Stadt, verteidigst den Trail oder richtest dein Basislager ein. Münzen gibt es nur für Bewegung, kaufen kann man nichts.
+Sammle Erfahrungspunkte, Erfolge und Münzen mit jeder Aktivität. Damit baust du im Spiel-Tab eine kleine Stadt, verteidigst den Trail oder richtest dein Basislager ein. Neue Münzen verdienst du mit Bewegung, echtes Geld kostet nichts davon.
 
 DEINE DATEN BLEIBEN BEI DIR
 Alles liegt in einer Datenbank auf deinem Gerät, die du als Datei sichern und wieder einlesen kannst. Ins Internet geht UniTracks nur, um Karten zu laden und um Feedback zu senden, das du selbst schreibst.
@@ -75,7 +75,7 @@ COMPARE
 UniTracks notices when you take the same route again. Compare up to eight trips at once, with a ranking, kilometer splits and an elevation profile.
 
 KEEP GOING
-Collect experience points, achievements and coins with every activity. Use them in the game tab to build a small town, defend the trail or set up your base camp. Coins only come from moving, there is nothing to buy.
+Collect experience points, achievements and coins with every activity. Use them in the game tab to build a small town, defend the trail or set up your base camp. You earn new coins by moving, and nothing costs real money.
 
 YOUR DATA STAYS WITH YOU
 Everything is stored in a database on your device, which you can save as a file and import again. UniTracks only goes online to load maps and to send feedback that you write yourself.
