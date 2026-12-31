@@ -413,8 +413,13 @@ public static class TripComparisonCalculator
 
         if (fastest.IsBaseline)
         {
+            // The baseline has no lead over itself, so the runner-up is the reference here.
             var next = ranking[1].Member;
-            return $"{fastest.Name} war Ø {lead} schneller als der nächste Trip ({next.Name}); {range}.";
+            string leadOverNext = TripDisplay.FormatRateMagnitude(
+                displayType,
+                next.PaceSecondsPerKilometer,
+                fastest.PaceSecondsPerKilometer);
+            return $"{fastest.Name} war Ø {leadOverNext} schneller als der nächste Trip ({next.Name}); {range}.";
         }
 
         return $"{fastest.Name} war Ø {lead} schneller als {setBaseline.Name}; {range}.";

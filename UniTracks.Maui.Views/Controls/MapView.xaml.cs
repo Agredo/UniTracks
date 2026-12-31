@@ -877,6 +877,7 @@ public partial class MapView : ContentView
         }
 
         var box = new MRect(minX - paddingX, minY - paddingY, maxX + paddingX, maxY + paddingY);
-        ControlMapView.Map.Navigator.ZoomToBox(box, MBoxFit.Fill);
+        // Fit shows the whole box. Fill would cut off a tall route on a wide window.
+        ControlMapView.Map.Navigator.ZoomToBox(box, MBoxFit.Fit);
     }
 }
