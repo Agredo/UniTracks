@@ -298,7 +298,7 @@
                     tutorial:TutorialTarget.Name="record.start"
                     Background="Transparent"
                     HeightRequest="104"
-                    Padding="8"
+                    Padding="6"
                     Stroke="{StaticResource AccentDim}"
                     StrokeThickness="2"
                     WidthRequest="104">
