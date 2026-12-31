@@ -89,7 +89,6 @@
                         <Grid
                             x:Name="EmptyHost"
                             Padding="32"
-                            IsVisible="False"
                             VerticalOptions="Center">
                             <VerticalStackLayout
                                 x:Name="EmptyNoTrips"
@@ -265,11 +264,12 @@
                 </CollectionView>
             </RefreshView>
 
+            <!-- Off like IsLoading itself: a list that is there at once never reports a change. -->
             <ActivityIndicator
                 x:Name="LoadingIndicator"
                 HorizontalOptions="Center"
-                IsRunning="True"
-                IsVisible="True"
+                IsRunning="False"
+                IsVisible="False"
                 VerticalOptions="Center" />
         </Grid>
     </Grid>
