@@ -100,6 +100,21 @@ public class TripComparisonSetTests
     }
 
     [Fact]
+    public void FastestBaseline_ReportsTheLeadOverTheRunnerUp()
+    {
+        var sides = new[]
+        {
+            Side("Mai", distanceMeters: 5000, movingSeconds: 1300),
+            Side("April", distanceMeters: 5000, movingSeconds: 1400),
+            Side("März", distanceMeters: 5000, movingSeconds: 1500),
+        };
+
+        var set = TripComparisonCalculator.CompareSet(sides);
+
+        Assert.Contains("Mai war Ø 20 s/km schneller als der nächste Trip (April)", set.VerdictDetail);
+    }
+
+    [Fact]
     public void MonthlyRunsOfTheSameRoute_ReportTheLeadAndTheSpread()
     {
         var sides = new[]

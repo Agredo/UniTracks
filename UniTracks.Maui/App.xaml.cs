@@ -1,18 +1,23 @@
 using AgredoApplication.AppBridge;
+using AgredoApplication.Maui.Tutorial;
+using AgredoApplication.WhatsNew;
 using UniTracks.Data.Maintenance;
 using UniTracks.Data.Seeding;
 using UniTracks.Maui.Views;
 using UniTracks.Maui.Views.Pages;
 using UniTracks.Services.Comparison;
 using UniTracks.Services.Data;
+using UniTracks.Services.Sync;
 using UniTracks.Services.UniFit;
-using UniTracks.ViewModels.Changelog;
+using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.Maui
 {
     public partial class App : Application
     {
-        private readonly IChangelogPresenter changelogPresenter;
+        private readonly IWelcomeService welcome;
+        private readonly IWhatsNewPresenter whatsNew;
+        private readonly ISyncService sync;
         private readonly StartupDatabaseReport startupDatabaseReport;
         private readonly AgredoApplication.MVVM.Services.Abstractions.UI.IDialogService dialogService;
         private readonly UniTracks.Services.Data.TripDistanceRecalculator distanceRecalculator;
@@ -29,7 +34,10 @@ namespace UniTracks.Maui
             IEnumerable<IDataMigration> dataMigrations,
             IAppBridge appBridge,
             IUniFitWorkoutImporter uniFitWorkouts,
-            IChangelogPresenter changelogPresenter,
+            IWelcomeService welcome,
+            IWhatsNewPresenter whatsNew,
+            TutorialHost tutorials,
+            ISyncService sync,
             StartupDatabaseReport startupDatabaseReport,
             AgredoApplication.MVVM.Services.Abstractions.UI.IDialogService dialogService)
         {
@@ -37,7 +45,11 @@ namespace UniTracks.Maui
 
             InitializeComponent();
 
-            this.changelogPresenter = changelogPresenter;
+            tutorials.Attach(this);
+
+            this.welcome = welcome;
+            this.whatsNew = whatsNew;
+            this.sync = sync;
             this.startupDatabaseReport = startupDatabaseReport;
             this.dialogService = dialogService;
             this.distanceRecalculator = distanceRecalculator;
@@ -77,10 +89,11 @@ namespace UniTracks.Maui
             Routing.RegisterRoute(nameof(HelpPage), typeof(HelpPage));
             Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
             Routing.RegisterRoute(nameof(ProfilePage), typeof(ProfilePage));
+            Routing.RegisterRoute(nameof(SyncPage), typeof(SyncPage));
         }
 
         /// <summary>
-        /// Shows the release notes once the shell is on screen; a popup needs a loaded page to attach
+        /// Shows the notices of the start once the shell is on screen; they need a loaded page to attach
         /// to, which is why this is not done in the constructor.
         /// </summary>
         private void OnShellLoaded(object? sender, EventArgs e)
@@ -169,7 +182,7 @@ namespace UniTracks.Maui
         private async Task ShowStartupNoticesAsync()
         {
             await ShowDatabaseOperationResultAsync();
-            await ShowChangelogAsync();
+            await ShowGuidanceAsync();
         }
 
         /// <summary>
@@ -199,17 +212,19 @@ namespace UniTracks.Maui
             }
         }
 
-        private async Task ShowChangelogAsync()
+        /// <summary>The questions of the first start, or what is new after an update.</summary>
+        private async Task ShowGuidanceAsync()
         {
             try
             {
-                await changelogPresenter.ShowIfUnseenAsync();
+                await welcome.ShowIfDueAsync();
+                await whatsNew.ShowIfNewAsync();
             }
             catch (Exception exception)
             {
-                // Never let the release notes take the app down; the version stays unrecorded, so
-                // the next start simply tries again.
-                CrashLog.Write($"Changelog popup failed: {exception}");
+                // Never let them take the app down. What was not shown stays unrecorded, so the next
+                // start simply tries again.
+                CrashLog.Write($"Guidance failed: {exception}");
             }
         }
 
@@ -251,6 +266,10 @@ namespace UniTracks.Maui
                 ForegroundColor = Color.FromArgb("#F2F7F3")
             };
 #endif
+
+            // Other devices must not find this one while nobody can answer them.
+            window.Stopped += async (_, _) => await sync.PauseAsync();
+            window.Resumed += async (_, _) => await sync.ResumeAsync();
 
             return window;
         }

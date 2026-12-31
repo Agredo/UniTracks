@@ -7,6 +7,14 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
     <PackageReference Include="AgredoApplication.MVVM.Services" Version="$(AgredoMvvmServicesVersion)" />
+    <PackageReference Include="AgredoApplication.Onboarding" Version="$(AgredoOnboardingVersion)" />
+    <PackageReference Include="AgredoApplication.Tutorial" Version="$(AgredoTutorialVersion)" />
+    <PackageReference Include="AgredoApplication.WhatsNew" Version="$(AgredoWhatsNewVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Release notes, shown after an update. Maintained by hand, one entry per version. -->
+    <EmbeddedResource Include="Guidance\whats-new.json" />
   </ItemGroup>
 
   <ItemGroup>

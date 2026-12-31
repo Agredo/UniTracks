@@ -1,3 +1,4 @@
+using AgredoApplication.Tutorial;
 using System.Collections.ObjectModel;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -5,11 +6,13 @@ using CommunityToolkit.Mvvm.Input;
 using UniTracks.Games.Catalog;
 using UniTracks.Services.Game;
 using UniTracks.Services.UniFit;
+using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.ViewModels.Pages.Tabs;
 
 public partial class GameTabPageViewModel : ObservableObject
 {
+    private readonly ITutorialEngine tutorial;
     private readonly IGameCatalogService gameCatalogService;
 
     public INavigationService Navigation { get; }
@@ -22,8 +25,9 @@ public partial class GameTabPageViewModel : ObservableObject
     [ObservableProperty]
     private string coinsLabel = "0 🪙";
 
-    public GameTabPageViewModel(IGameCatalogService gameCatalogService, INavigationService navigation, IUniFitWorkoutImporter uniFitWorkouts)
+    public GameTabPageViewModel(IGameCatalogService gameCatalogService, INavigationService navigation, ITutorialEngine tutorial, IUniFitWorkoutImporter uniFitWorkouts)
     {
+        this.tutorial = tutorial;
         this.gameCatalogService = gameCatalogService;
         Navigation = navigation;
 
@@ -51,6 +55,7 @@ public partial class GameTabPageViewModel : ObservableObject
             return;
         }
 
+        tutorial.Report(GuidanceEvents.GameOpened);
         await Navigation.ShellNavigationTo(game.Route, new Dictionary<string, object>());
     }
 

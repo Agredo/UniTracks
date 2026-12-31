@@ -32,6 +32,10 @@
 		<AgredoMvvmServicesVersion>1.2.0</AgredoMvvmServicesVersion>
 		<AgredoMvvmServicesMauiVersion>1.3.0</AgredoMvvmServicesMauiVersion>
 		<AgredoAppBridgeVersion>0.1.0-preview.1</AgredoAppBridgeVersion>
+		<AgredoNearbyVersion>0.1.0</AgredoNearbyVersion>
+		<AgredoOnboardingVersion>0.1.2</AgredoOnboardingVersion>
+		<AgredoTutorialVersion>0.1.2</AgredoTutorialVersion>
+		<AgredoWhatsNewVersion>0.1.1</AgredoWhatsNewVersion>
 
 		<!-- Disable ReadyToRun precompilation to avoid Crossgen2/ILCompiler issues in Release -->
 		<PublishReadyToRun>false</PublishReadyToRun>
@@ -44,6 +48,21 @@
 					And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
 		<PlatformTarget Condition="$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == 'Arm64'">arm64</PlatformTarget>
 		<PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
+	</PropertyGroup>
+
+	<!-- MSIX builds pass -p:Platform=<x64|arm64>. Without this mapping the MAUI SDK falls back to
+	     the host architecture, and the bundle's nested build for the other architecture inherits the
+	     wrong RID - the arm64 package then ships an x64 app host/bootstrapper (Penban 0.5.0).
+	     Directory.Build.targets guards the result. -->
+	<PropertyGroup Condition="'$(UniTracksMsix)' == 'true' And '$(TargetFramework)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows' And ('$(Platform)' == 'x64' Or '$(Platform)' == 'arm64' Or '$(Platform)' == 'x86')">
+		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$(Platform)</RuntimeIdentifier>
+		<PlatformTarget>$(Platform)</PlatformTarget>
+	</PropertyGroup>
+
+	<!-- MSIX bundles: the nested build passes only Platform and never restores, so every project
+	     must know both Windows RIDs up front to avoid NETSDK1047. -->
+	<PropertyGroup Condition="'$(UniTracksMsix)' == 'true' And '$(TargetFramework)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<!-- Non-MAUI class libraries are RID-agnostic for non-Windows TFMs only. -->

@@ -10,19 +10,19 @@
 
     <TabBar>
         <Tab Title="Trips" Icon="mapblack.png" Shell.NavBarIsVisible="False">
-            <ShellContent Title="Trips" ContentTemplate="{DataTemplate tabPages:TripTabPage}" />
+            <ShellContent Title="Trips" ContentTemplate="{DataTemplate tabPages:TripTabPage}" Route="trips" />
         </Tab>
         <Tab Title="Record" Icon="record.png" Shell.NavBarIsVisible="False">
-            <ShellContent Title="Record Trip" ContentTemplate="{DataTemplate tabPages:RecordTripTabPage}" />
+            <ShellContent Title="Record Trip" ContentTemplate="{DataTemplate tabPages:RecordTripTabPage}" Route="record" />
         </Tab>
         <Tab Title="User" Icon="user.png" Shell.NavBarIsVisible="False">
-            <ShellContent Title="User" ContentTemplate="{DataTemplate tabPages:UserPage}" />
+            <ShellContent Title="User" ContentTemplate="{DataTemplate tabPages:UserPage}" Route="user" />
         </Tab>
         <Tab Title="Erfolge" Icon="trophy.png" Shell.NavBarIsVisible="False">
-            <ShellContent Title="Erfolge" ContentTemplate="{DataTemplate tabPages:AchievementsPage}" />
+            <ShellContent Title="Erfolge" ContentTemplate="{DataTemplate tabPages:AchievementsPage}" Route="achievements" />
         </Tab>
         <Tab Title="Spiel" Icon="gamepad.png" Shell.NavBarIsVisible="False">
-            <ShellContent Title="Spiel" ContentTemplate="{DataTemplate tabPages:GameTabPage}" />
+            <ShellContent Title="Spiel" ContentTemplate="{DataTemplate tabPages:GameTabPage}" Route="game" />
         </Tab>
     </TabBar>
 

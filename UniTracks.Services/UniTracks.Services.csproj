@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="AgredoApplication.MVVM.Services" Version="$(AgredoMvvmServicesVersion)" />
     <PackageReference Include="AgredoApplication.AppBridge" Version="$(AgredoAppBridgeVersion)" />
+    <PackageReference Include="AgredoApplication.Nearby" Version="$(AgredoNearbyVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,8 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Release notes shown by the "what's new" popup. Maintained by hand, one entry per version. -->
-    <EmbeddedResource Include="Changelog\changelog.json" />
+    <InternalsVisibleTo Include="UniTracks.Tests" />
   </ItemGroup>
 
 </Project>

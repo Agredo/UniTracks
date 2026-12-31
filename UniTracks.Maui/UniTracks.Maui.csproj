@@ -17,8 +17,8 @@
 		<ApplicationId>com.agredoapplication.unitracks</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>0.5.3</ApplicationDisplayVersion>
-		<ApplicationVersion>11</ApplicationVersion>
+		<ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
+		<ApplicationVersion>12</ApplicationVersion>
 
 		<DefaultLanguage>de-DE</DefaultLanguage>
 	</PropertyGroup>
@@ -41,7 +41,8 @@
 		<AndroidSigningKeyPass>$(UniTracksKeystorePassword)</AndroidSigningKeyPass>
 	</PropertyGroup>
 
-	<!-- Windows: Dev-Loop unverpackt, MSIX nur ueber Publish-Profile (Properties/PublishProfiles).
+	<!-- Windows: Dev-Loop unverpackt, MSIX ueber Publish-Profile (Properties/PublishProfiles) oder als
+	     Store-Bundle (UniTracksMsix, siehe unten).
 	     Zertifikat: Publisher-CN aus dem Partner Center (Thumbprint wie Finanzio/Nexile). -->
 	<PropertyGroup>
 		<WindowsPackageType>None</WindowsPackageType>
@@ -54,6 +55,26 @@
 		<GenerateTemporaryStoreCertificate>False</GenerateTemporaryStoreCertificate>
 		<GenerateAppInstallerFile>False</GenerateAppInstallerFile>
 		<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+	</PropertyGroup>
+
+	<!-- Store-Bundle (x64 + arm64) fuer das Partner Center, wie bei UniFit:
+	       dotnet build UniTracks.Maui.csproj -f net11.0-windows10.0.26100.0 -c Release -p:UniTracksMsix=true
+	     Gebaut wird es mit scripts/build-release.ps1, Details in PACKAGING.md. Die Architektur kommt allein
+	     aus -p:Platform; Directory.Build.props macht daraus RuntimeIdentifier und PlatformTarget. -->
+	<PropertyGroup Condition="$(TargetFramework.Contains('-windows')) And '$(UniTracksMsix)' == 'true'">
+		<WindowsPackageType>MSIX</WindowsPackageType>
+		<EnableMsixTooling>true</EnableMsixTooling>
+		<GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+		<AppxBundle>Always</AppxBundle>
+		<!-- Sprachressourcen im Hauptpaket behalten (WindowsAppSDK#5869). -->
+		<AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
+		<!-- Schreibt neben dem .msixbundle auch die .msixupload fuer das Partner Center. -->
+		<UapAppxPackageBuildMode Condition="'$(UapAppxPackageBuildMode)' == ''">StoreAndSideload</UapAppxPackageBuildMode>
+		<!-- .NET steckt im Paket (Store-Richtlinie 10.2.4); das Windows App SDK installiert der Store als
+		     deklarierte Abhaengigkeit mit. -->
+		<SelfContained>true</SelfContained>
+		<WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+		<SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
 	</PropertyGroup>
 
 	<!-- iOS: Development-Signierung (Debug) -->
@@ -102,6 +123,10 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebugVersion)" />
 		<PackageReference Include="AgredoApplication.MVVM.Services.Maui" Version="$(AgredoMvvmServicesMauiVersion)" />
 		<PackageReference Include="AgredoApplication.Maui.AppBridge" Version="$(AgredoAppBridgeVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Nearby" Version="$(AgredoNearbyVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Onboarding" Version="$(AgredoOnboardingVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Tutorial" Version="$(AgredoTutorialVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.WhatsNew" Version="$(AgredoWhatsNewVersion)" />
 	</ItemGroup>
 
 	<ItemGroup>

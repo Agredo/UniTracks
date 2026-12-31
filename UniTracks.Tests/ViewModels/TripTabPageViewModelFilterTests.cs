@@ -28,7 +28,9 @@ public sealed class TripTabPageViewModelFilterTests
                 Repository,
                 Fingerprints,
                 CardLayout,
-                FilterSettings);
+                FilterSettings,
+                DeletedTrips,
+                Tutorials.Create());
         }
 
         public FakeNavigationService Navigation { get; } = new();
@@ -48,6 +50,8 @@ public sealed class TripTabPageViewModelFilterTests
         public FakeTripCardLayoutSettings CardLayout { get; } = new();
 
         public FakeTripFilterSettings FilterSettings { get; } = new();
+
+        public FakeDeletedTrips DeletedTrips { get; } = new();
 
         public TripTabPageViewModel ViewModel { get; }
     }

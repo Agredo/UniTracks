@@ -1,3 +1,4 @@
+using AgredoApplication.Tutorial;
 using System.ComponentModel;
 using System.Linq.Expressions;
 using UniTracks.Data.Repository;
@@ -8,7 +9,7 @@ using UniTracks.Services.ApplicationModel;
 using UniTracks.Services.ApplicationModel.Permissions;
 using UniTracks.Services.Location;
 using UniTracks.Tests.ViewModels.Fakes;
-using UniTracks.ViewModels.Controls.Popups;
+using UniTracks.ViewModels.Guidance;
 using UniTracks.ViewModels.Pages.Tabs;
 
 namespace UniTracks.Tests.ViewModels;
@@ -53,8 +54,12 @@ public sealed class RecordTripTabPageViewModelTests
                 Repository,
                 Gps,
                 Remote,
-                RecordingSettings);
+                RecordingSettings,
+                Tutorials.Create(out var state));
+            Guidance = state;
         }
+
+        public TutorialState Guidance { get; }
 
         public FakeNavigationService Navigation { get; } = new();
 
@@ -178,19 +183,36 @@ public sealed class RecordTripTabPageViewModelTests
         Assert.Equal(1, fixture.Dispatcher.StartTimerCalls);
         Assert.Equal(tripType.ID, fixture.Gps.CurrentTripTypeId);
 
-        // A user exists, so no creation popup may interrupt the recording.
-        Assert.DoesNotContain(nameof(UserCreationPopupViewModel), fixture.Popups.ShownPopups);
+        Assert.Empty(fixture.Popups.ShownPopups);
     }
 
+    /// <summary>Nobody needs a profile to record. The name is asked on the first start, and only there.</summary>
     [Fact]
-    public async Task StartListening_WithoutUser_AsksForUserCreationFirst()
+    public async Task StartListening_WithoutUser_StartsRightAway()
     {
         var fixture = new Fixture(seedUser: false);
         fixture.Permissions.Status = PermissionStatus.Granted;
 
         await fixture.ViewModel.StartListeningCommand.ExecuteAsync(null);
 
-        Assert.Contains(nameof(UserCreationPopupViewModel), fixture.Popups.ShownPopups);
+        Assert.True(fixture.ViewModel.IsRecording);
+        Assert.Empty(fixture.Popups.ShownPopups);
+    }
+
+    /// <summary>The first steps and several tips wait for the first trip. Without a GPS point there is none.</summary>
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task StopListening_ReportsTheTrip(bool hasTrip, int expected)
+    {
+        var fixture = new Fixture();
+        fixture.Gps.IsTripInProgress = hasTrip;
+
+        await fixture.ViewModel.StartListeningCommand.ExecuteAsync(null);
+        await fixture.ViewModel.StopListeningCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, fixture.Guidance.CountOf(GuidanceEvents.RecordingStarted));
+        Assert.Equal(expected, fixture.Guidance.CountOf(GuidanceEvents.TripRecorded));
     }
 
     /// <summary>
@@ -361,7 +383,8 @@ public sealed class RecordTripTabPageViewModelTests
             repository,
             new FakeGpsDataStorageService(),
             new FakeRecordingRemoteControls(),
-            settings);
+            settings,
+            Tutorials.Create());
 
         viewModel.SelectedTripType = second;
         repository.CompleteLoad();
@@ -390,7 +413,8 @@ public sealed class RecordTripTabPageViewModelTests
             repository,
             new FakeGpsDataStorageService(),
             new FakeRecordingRemoteControls(),
-            settings);
+            settings,
+            Tutorials.Create());
 
         viewModel.SelectedTripType = first;
         viewModel.SelectedTripType = null;

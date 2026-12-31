@@ -1,3 +1,4 @@
+using AgredoApplication.Tutorial;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
@@ -6,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using UniTracks.Models.Comparison;
 using UniTracks.Models.Trip;
 using UniTracks.Services.Comparison;
+using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.ViewModels.Pages;
 
@@ -83,6 +85,7 @@ public partial class TripComparePageViewModel : ObservableObject
 {
     private static readonly CultureInfo GermanCulture = CultureInfo.GetCultureInfo("de-DE");
 
+    private readonly ITutorialEngine tutorial;
     private readonly ITripSimilarityService similarity;
 
     public INavigationService Navigation { get; }
@@ -196,8 +199,9 @@ public partial class TripComparePageViewModel : ObservableObject
 
     public ObservableCollection<RelatedTripItem> ComparableTrips { get; } = new();
 
-    public TripComparePageViewModel(INavigationService navigation, ITripSimilarityService similarity)
+    public TripComparePageViewModel(INavigationService navigation, ITripSimilarityService similarity, ITutorialEngine tutorial)
     {
+        this.tutorial = tutorial;
         Navigation = navigation;
         this.similarity = similarity;
 
@@ -465,6 +469,7 @@ public partial class TripComparePageViewModel : ObservableObject
     [RelayCommand]
     private void ToggleSelecting()
     {
+        tutorial.Report(GuidanceEvents.RunsSelected);
         IsSelecting = !IsSelecting;
         IsSelectionFull = false;
 
