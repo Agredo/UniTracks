@@ -61,7 +61,7 @@ Click 'Weiter'; Click 'Wandern'; Shot 'sport'
 Click 'Weiter'; Shot 'location'
 Click 'Standort erlauben' 5; Shot 'location-asked'
 Click 'Weiter'; Shot 'ready'
-Click 'Los geht’s' 5; Shot 'tour1'
+Click "Los geht$([char]0x2019)s" 5; Shot 'tour1'
 foreach ($i in 2..5) { Click 'Weiter' 4; Shot "tour$i" }
 Click 'Fertig' 3; Shot 'first-steps'
 Click 'Einen Trip aufzeichnen' 4; Shot 'record'
