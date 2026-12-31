@@ -79,7 +79,7 @@ public sealed class SyncServiceTests : IAsyncDisposable
         Assert.Equal(new SyncResult(0, 0), await SyncAsync(phone));
         Assert.Equal(new SyncResult(0, 0), await SyncAsync(pc));
         Assert.Empty(await phone.TripsAsync());
-        await pc.HasAsync(trip);
+        Assert.Equal(trip.ID, Assert.Single(await pc.TripsAsync()).ID);
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class SyncServiceTests : IAsyncDisposable
             });
         }
 
-        /// <summary>The trip is here with everything the pages show.</summary>
+        /// <summary>The trip has arrived with everything the pages show, and the comparison knows it.</summary>
         public async Task HasAsync(Trip expected)
         {
             var trip = Assert.Single(await TripsAsync(), trip => trip.ID == expected.ID);

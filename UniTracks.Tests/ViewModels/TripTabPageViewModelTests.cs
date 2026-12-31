@@ -200,7 +200,7 @@ public sealed class TripTabPageViewModelTests
 
         fixture.Gps.IsTripInProgress = true;
         var trip = NewTrip("Neu", DateTimeOffset.UtcNow.AddDays(1));
-        SeedTrips(fixture.Repository, trip);
+        await fixture.Repository.Add(trip);
         await fixture.ViewModel.RefreshIfChangedAsync();
         Assert.DoesNotContain(trip, fixture.ViewModel.Trips);
 
