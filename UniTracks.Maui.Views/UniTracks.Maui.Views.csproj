@@ -12,6 +12,7 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="$(MauiCommunityToolkitVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Tutorial" Version="$(AgredoTutorialVersion)" />
 		<PackageReference Include="Mapsui.Maui" Version="$(MapsuiMauiVersion)" />
 		<!-- Explicit pin: SkiaSharp also arrives transitively via Mapsui at this exact version. -->
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="$(SkiaSharpVersion)" />

@@ -17,8 +17,8 @@
 		<ApplicationId>com.agredoapplication.unitracks</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>0.5.3</ApplicationDisplayVersion>
-		<ApplicationVersion>11</ApplicationVersion>
+		<ApplicationDisplayVersion>0.6.0</ApplicationDisplayVersion>
+		<ApplicationVersion>12</ApplicationVersion>
 
 		<DefaultLanguage>de-DE</DefaultLanguage>
 	</PropertyGroup>
@@ -122,6 +122,10 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="$(MauiCommunityToolkitVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebugVersion)" />
 		<PackageReference Include="AgredoApplication.MVVM.Services.Maui" Version="$(AgredoMvvmServicesMauiVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Nearby" Version="$(AgredoNearbyVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Onboarding" Version="$(AgredoOnboardingVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.Tutorial" Version="$(AgredoTutorialVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.WhatsNew" Version="$(AgredoWhatsNewVersion)" />
 	</ItemGroup>
 
 	<ItemGroup>

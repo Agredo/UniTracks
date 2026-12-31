@@ -3,6 +3,7 @@
     x:Class="UniTracks.Maui.Views.Pages.Tabs.RecordTripTabPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:tutorial="clr-namespace:AgredoApplication.Maui.Tutorial;assembly=AgredoApplication.Maui.Tutorial"
     xmlns:viewModels="clr-namespace:UniTracks.ViewModels.Pages.Tabs;assembly=UniTracks.ViewModels"
     Title="Record Trip"
     x:DataType="viewModels:RecordTripTabPageViewModel">
@@ -146,6 +147,7 @@
 
             <!-- Active activity: prominent and tappable -->
             <Border
+                tutorial:TutorialTarget.Name="record.type"
                 Background="{StaticResource AccentSoft}"
                 Padding="16,12"
                 Stroke="{StaticResource Accent}"
@@ -293,6 +295,7 @@
                 Spacing="8"
                 VerticalOptions="Center">
                 <Border
+                    tutorial:TutorialTarget.Name="record.start"
                     Background="Transparent"
                     HeightRequest="104"
                     Padding="8"

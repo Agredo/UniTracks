@@ -1,6 +1,40 @@
 {
   "releases": [
     {
+      "version": "0.6.0",
+      "date": "2026-12-31",
+      "title": "Trips auf allen Geräten",
+      "changes": [
+        {
+          "kind": "feature",
+          "title": "Geräte abgleichen",
+          "text": "Handy, Tablet und PC tauschen ihre Trips jetzt direkt im WLAN aus, verschlüsselt, ohne Konto und ohne Cloud. Du findest das in den Einstellungen unter »Daten«."
+        },
+        {
+          "kind": "feature",
+          "title": "Tour und Tipps",
+          "text": "Eine kurze Tour zeigt dir die App und die Spiele, und kleine Tipps kommen dann, wenn sie passen. Wiederholen kannst du sie in den Einstellungen unter »App«."
+        },
+        {
+          "kind": "feature",
+          "title": "Freundlicher Anfang",
+          "text": "Beim ersten Start fragt UniTracks nach Name und Lieblingssport und erklärt, wofür die App den Standort braucht. Der Dialog vor der ersten Aufnahme entfällt."
+        },
+        {
+          "kind": "improvement",
+          "text": "Ein fertiger Trip steht sofort in der Liste, du musst sie nicht mehr aktualisieren."
+        },
+        {
+          "kind": "improvement",
+          "text": "Karten zeigen die ganze Strecke, auch in breiten und niedrigen Fenstern."
+        },
+        {
+          "kind": "fix",
+          "text": "Der Vergleich nennt beim schnellsten Trip jetzt den Vorsprung vor dem zweitschnellsten."
+        }
+      ]
+    },
+    {
       "version": "0.5.3",
       "date": "2026-11-20",
       "title": "Vier neue Diagramme",

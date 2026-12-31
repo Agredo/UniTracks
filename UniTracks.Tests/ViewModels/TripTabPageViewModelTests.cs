@@ -31,7 +31,9 @@ public sealed class TripTabPageViewModelTests
                 Repository,
                 Fingerprints,
                 CardLayout,
-                FilterSettings);
+                FilterSettings,
+                DeletedTrips,
+                Tutorials.Create());
         }
 
         public FakeNavigationService Navigation { get; } = new();
@@ -51,6 +53,8 @@ public sealed class TripTabPageViewModelTests
         public FakeTripCardLayoutSettings CardLayout { get; } = new();
 
         public FakeTripFilterSettings FilterSettings { get; } = new();
+
+        public FakeDeletedTrips DeletedTrips { get; } = new();
 
         public TripTabPageViewModel ViewModel { get; }
     }
@@ -178,6 +182,43 @@ public sealed class TripTabPageViewModelTests
 
         Assert.Equal(TripTabPageViewModel.PageSize, fixture.ViewModel.Trips.Count);
         Assert.True(fixture.ViewModel.HasMoreTrips);
+    }
+
+    /// <summary>
+    /// A trip that was recorded or received while another page was open shows up without a refresh. Without a new
+    /// trip the list keeps its place, and a running recording is not a trip yet.
+    /// </summary>
+    [Fact]
+    public async Task RefreshIfChanged_ShowsNewTripsOnceTheyAreFinished()
+    {
+        var fixture = new Fixture(repository => SeedTrips(repository, NewTrips(20)));
+        fixture.ViewModel.LoadMoreTripsCommand.Execute(null);
+
+        fixture.Gps.IsTripInProgress = false;
+        await fixture.ViewModel.RefreshIfChangedAsync();
+        Assert.Equal(20, fixture.ViewModel.Trips.Count);
+
+        fixture.Gps.IsTripInProgress = true;
+        var trip = NewTrip("Neu", DateTimeOffset.UtcNow.AddDays(1));
+        SeedTrips(fixture.Repository, trip);
+        await fixture.ViewModel.RefreshIfChangedAsync();
+        Assert.DoesNotContain(trip, fixture.ViewModel.Trips);
+
+        fixture.Gps.IsTripInProgress = false;
+        await fixture.ViewModel.RefreshIfChangedAsync();
+        Assert.Same(trip, fixture.ViewModel.Trips[0]);
+    }
+
+    /// <summary>Otherwise the next sync with another device would bring it back.</summary>
+    [Fact]
+    public async Task DeleteTrip_RemembersIt()
+    {
+        var trip = NewTrip("Weg", DateTimeOffset.UtcNow);
+        var fixture = new Fixture(repository => SeedTrips(repository, trip));
+
+        await fixture.ViewModel.DeleteTripAsync(trip);
+
+        Assert.Equal([trip.ID], fixture.DeletedTrips.Ids);
     }
 
     [Fact]

@@ -27,13 +27,16 @@ When you send feedback in the app, the text, the category, the app version and, 
 **6. When you pass on data yourself**
 You can save or share your database as a file. This file is not encrypted and contains your trips and profile details, so please keep it safe.
 
-**7. App stores**
+**7. Syncing with your other devices**
+You can exchange trips directly with another device in the same local network. While the sync page is open, UniTracks is visible there with the name of your device. Trips are only sent to devices that you have paired by comparing a number, and only after you agree. The connection is encrypted, goes directly from device to device and does not use the internet or our servers. For this, UniTracks stores a key and the names of the paired devices.
+
+**8. App stores**
 The store that you install UniTracks from may give us anonymous figures about downloads and crashes, depending on your system settings. The privacy policy of the store applies to that.
 
-**8. Deleting your data**
+**9. Deleting your data**
 You can delete single trips or all data in the app. Uninstalling UniTracks removes the local database. Files that you saved yourself have to be deleted by you.
 
-**9. Your rights**
+**10. Your rights**
 If you have questions about privacy or your rights, for example access, correction or deletion under the GDPR, write to info@agredoapplication.com.
 
 ---
@@ -67,11 +70,14 @@ Wenn du in der App Feedback sendest, gehen der Text, die Kategorie, die App-Vers
 **6. Wenn du Daten selbst weitergibst**
 Du kannst deine Datenbank als Datei speichern oder teilen. Die Datei ist nicht verschlüsselt und enthält deine Trips und Profilangaben, bewahre sie bitte sicher auf.
 
-**7. App-Stores**
+**7. Abgleich mit deinen anderen Geräten**
+Du kannst Trips direkt mit einem anderen Gerät im selben lokalen Netzwerk austauschen. Solange die Seite dafür geöffnet ist, ist UniTracks dort mit dem Namen deines Geräts sichtbar. Trips gehen nur an Geräte, die du über den Vergleich einer Zahl gekoppelt hast, und nur, wenn du zustimmst. Die Verbindung ist verschlüsselt, führt direkt von Gerät zu Gerät und nutzt weder das Internet noch unsere Server. UniTracks speichert dafür einen Schlüssel und die Namen der gekoppelten Geräte.
+
+**8. App-Stores**
 Der Store, aus dem du UniTracks installierst, kann uns anonyme Zahlen zu Downloads und Abstürzen bereitstellen, abhängig von deinen Systemeinstellungen. Dafür gilt die Datenschutzerklärung des Stores.
 
-**8. Daten löschen**
+**9. Daten löschen**
 Du kannst einzelne Trips oder alle Daten in der App löschen. Beim Deinstallieren von UniTracks wird die lokale Datenbank entfernt. Selbst gespeicherte Dateien musst du selbst löschen.
 
-**9. Deine Rechte**
+**10. Deine Rechte**
 Bei Fragen zum Datenschutz oder zu deinen Rechten, zum Beispiel Auskunft, Berichtigung oder Löschung nach der DSGVO, schreibe an info@agredoapplication.com.

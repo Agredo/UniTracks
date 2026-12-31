@@ -1,3 +1,4 @@
+using AgredoApplication.Tutorial;
 using System.Collections.ObjectModel;
 using AgredoApplication.MVVM.Services.Abstractions.UI;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -5,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using UniTracks.Games.Shared.Economy;
 using UniTracks.Games.TowerDefense;
 using UniTracks.Services.Game;
+using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.ViewModels.Pages;
 
@@ -12,6 +14,7 @@ public partial class TowerDefensePageViewModel : ObservableObject
 {
     private readonly ITowerDefenseService towerDefenseService;
     private readonly IDialogService dialogService;
+    private readonly ITutorialEngine tutorial;
 
     /// <summary>Guards against saving the same finished run twice.</summary>
     private bool runSaved;
@@ -19,8 +22,9 @@ public partial class TowerDefensePageViewModel : ObservableObject
     /// <summary>A previously persisted run that the player may resume from the map-selection overlay.</summary>
     private DefenseState? resumeRun;
 
-    public TowerDefensePageViewModel(ITowerDefenseService towerDefenseService, IDialogService dialogService)
+    public TowerDefensePageViewModel(ITowerDefenseService towerDefenseService, IDialogService dialogService, ITutorialEngine tutorial)
     {
+        this.tutorial = tutorial;
         this.towerDefenseService = towerDefenseService;
         this.dialogService = dialogService;
 
@@ -269,6 +273,7 @@ public partial class TowerDefensePageViewModel : ObservableObject
         State = resumeRun;
         SelectedMap = resumeRun.Map;
         IsChoosingMap = false;
+        tutorial.Report(GuidanceEvents.DefenseStarted);
         runSaved = false;
         IsLost = false;
         SelectedTower = null;
@@ -295,6 +300,7 @@ public partial class TowerDefensePageViewModel : ObservableObject
 
         SelectedMap = map;
         IsChoosingMap = false;
+        tutorial.Report(GuidanceEvents.DefenseStarted);
         State = DefenseEngine.NewRun(Profile.UnlockedTowerIds, map, Profile.StartingEnergy, Profile.ClearBonus);
         runSaved = false;
         IsLost = false;

@@ -13,7 +13,9 @@ Cross-Plattform Sport-Tracking-App mit **.NET 11** und **.NET MAUI** — Fokus a
 - 🧭 **Laufrichtung & Zielflagge** — animierte Richtungspfeile wandern die Strecke entlang, das Ende markiert eine schwarz-weiß karierte Zielflagge
 - 🔀 **Trip-Vergleich** — ein Trip lässt sich mit gleichen oder ähnlichen Strecken vergleichen: einzeln oder mit bis zu acht Läufen gleichzeitig, mit Rangliste, Kilometer-Splits, Karte und Pace-Verlauf (Erkennung über Streckenabdruck und Schwerpunkt)
 - 🔒 **Sperrbildschirm-Steuerung** — Pausieren, Fortsetzen und Stoppen direkt vom Sperrbildschirm: auf Android über die Benachrichtigung, auf iOS als Live Activity mit Karte und Dynamic Island
-- 🆕 **Versionshinweise** — nach einem Update zeigt ein Popup, was neu ist und was sich geändert hat (gepflegt in [`changelog.json`](UniTracks.Services/Changelog/changelog.json))
+- 🔄 **Geräte abgleichen** — Handy, Tablet und PC tauschen ihre Trips direkt im WLAN aus: gekoppelt per Zahlencode, verschlüsselt, ohne Konto und ohne Cloud
+- 👋 **Einführung, Touren & Tipps** — Fragen beim ersten Start, eine Tour durch die App und jedes Spiel, eine Liste erster Schritte und Tipps im passenden Moment
+- 🆕 **Versionshinweise** — nach einem Update zeigt ein Dialog, was neu ist (gepflegt in [`whats-new.json`](UniTracks.ViewModels/Guidance/whats-new.json))
 - 🏆 **Gamification** — Erfolge-Tab mit Level, XP, Streaks und Badges (Erster Trip, 10/25 Trips, Distanz-Meilensteine u. v. m.)
 - 🎮 **Spiel-Tab** — Erfolge werden zur Währung: Coins verdienen durch Aktivität (10 🪙/km + 5 🪙/Trip + 25 🪙/Erfolg + 500 🪙 Startguthaben)
 - 🏙️ **Cozy City Builder** — isometrische Stadt bauen, gerendert mit SkiaSharp: 11 Gebäude, Pan/Pinch-Zoom, Ghost-Preview, Drop-in-Animationen, Coin-Sparkles, Wolken, Vögel und Tag/Nacht-Zyklus
@@ -70,14 +72,14 @@ Windows
 
 ## Versionshinweise
 
-Nach einem Update zeigt die App einmalig ein Popup mit den Änderungen der neuen Version und den bis zu drei
-vorherigen Releases. Die Inhalte stehen in [`UniTracks.Services/Changelog/changelog.json`](UniTracks.Services/Changelog/changelog.json),
-das als Embedded Resource in die App wandert.
+Nach einem Update zeigt die App einmalig, was seit der zuletzt benutzten Version neu ist, über
+[AgredoApplication.Maui.WhatsNew](https://github.com/Agredo/AgredoApplication.Maui.WhatsNew). Die Inhalte stehen in
+[`UniTracks.ViewModels/Guidance/whats-new.json`](UniTracks.ViewModels/Guidance/whats-new.json).
 
 **Pflege:** Beim Versionssprung in `UniTracks.Maui/UniTracks.Maui.csproj` (`ApplicationDisplayVersion`) einen
-neuen Block **oben** im `releases`-Array ergänzen — Version, Datum (`yyyy-MM-dd`), Titel und die Änderungen.
-`kind` ist `feature` (Badge „NEU“), `improvement` („GEÄNDERT“) oder `fix` („BEHOBEN“); statt eines Objekts ist
-auch ein reiner String erlaubt.
+neuen Block **oben** im `releases`-Array ergänzen: Version, Datum (`yyyy-MM-dd`), Titel und die Änderungen.
+`kind` ist `feature` („Neu“), `improvement` („Verbessert“) oder `fix` („Behoben“), ein eigener `title` je Änderung
+ist freiwillig. Fehlt der Block, schlägt `GuidanceTests` fehl.
 
 ```json
 {
@@ -90,8 +92,22 @@ auch ein reiner String erlaubt.
 }
 ```
 
-Ein fehlender oder fehlerhafter Eintrag bricht nichts: das Popup fällt auf die neueste Version zurück, und die
-Reihenfolge wird numerisch aus `version` bestimmt (nicht aus der Position in der Datei).
+## Einführung, Touren und Tipps
+
+| Was | Wo |
+|---|---|
+| Fragen beim ersten Start ([Onboarding](https://github.com/Agredo/AgredoApplication.Maui.Onboarding)) | `UniTracks.ViewModels/Guidance/WelcomeFlow.cs` |
+| Touren, Tipps und erste Schritte ([Tutorial](https://github.com/Agredo/AgredoApplication.Maui.Tutorial)) | `UniTracks.ViewModels/Guidance/UniTracksTutorials.cs` |
+| Aussehen von beiden und der Versionshinweise | `UniTracks.Maui/GuidanceSetup.cs` |
+
+Ein Element wird mit `tutorial:TutorialTarget.Name` in der XAML-Seite markiert, die Namen stehen in `GuidanceNames.cs`.
+
+## Geräte abgleichen
+
+`UniTracks.Services/Sync` tauscht Trips über [AgredoApplication.Maui.Nearby](https://github.com/Agredo/AgredoApplication.Maui.Nearby)
+aus. Beide Geräte nennen die IDs ihrer Trips, danach schickt jedes, was dem anderen fehlt. Es wird nichts gelöscht
+und nichts überschrieben. IDs einzeln gelöschter Trips merkt sich die App in `deleted-trips.txt`, damit sie nicht
+zurückkommen. SQLite und LiteDB verstehen sich dabei, weil das Austauschformat ein eigenes ist (`SyncPackets.cs`).
 
 ## Architektur
 

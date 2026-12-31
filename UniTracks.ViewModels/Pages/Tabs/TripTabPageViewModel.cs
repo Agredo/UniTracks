@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using AgredoApplication.MVVM.Services.Abstractions.Application;
 using AgredoApplication.MVVM.Services.Abstractions.IO;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
+using AgredoApplication.Tutorial;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UniTracks.Data.Repository;
@@ -11,7 +12,9 @@ using UniTracks.Services.Data;
 using UniTracks.Services.Dispatching;
 using UniTracks.Services.Location;
 using UniTracks.Services.Settings;
+using UniTracks.Services.Sync;
 using UniTracks.ViewModels.Controls.Popups;
+using UniTracks.ViewModels.Guidance;
 using LocationModel = UniTracks.Models.Location.Location;
 
 namespace UniTracks.ViewModels.Pages.Tabs;
@@ -38,6 +41,11 @@ public partial class TripTabPageViewModel : ObservableObject
     public string DatabasePath { get; }
 
     private readonly ITripFingerprintService fingerprints;
+    private readonly IDeletedTrips deletedTrips;
+    private readonly ITutorialEngine tutorial;
+
+    /// <summary>The state of the store the list was read from, see <see cref="RefreshIfChangedAsync"/>.</summary>
+    private long shownVersion = -1;
 
     /// <summary>
     /// Every trip, newest first. <see cref="filteredTrips"/> is this list after the filter, and
@@ -114,6 +122,8 @@ public partial class TripTabPageViewModel : ObservableObject
         ITripFingerprintService fingerprints,
         ITripCardLayoutSettings tripCardLayoutSettings,
         ITripFilterSettings tripFilterSettings,
+        IDeletedTrips deletedTrips,
+        ITutorialEngine tutorial,
         IMainThread? mainThread = null,
         TripDistanceRecalculator? distanceRecalculator = null)
     {
@@ -124,6 +134,8 @@ public partial class TripTabPageViewModel : ObservableObject
         GpsDataStorageService = gpsDataStorageService;
         Repository = repository;
         this.fingerprints = fingerprints;
+        this.deletedTrips = deletedTrips;
+        this.tutorial = tutorial;
         TripCardLayoutSettings = tripCardLayoutSettings;
         TripFilterSettings = tripFilterSettings;
         DatabasePath = repository.DatabasePath;
@@ -164,6 +176,29 @@ public partial class TripTabPageViewModel : ObservableObject
         IsCompactLayout = TripCardLayoutSettings.IsCompact;
     }
 
+    /// <summary>
+    /// Picks up trips that were recorded or received while another page was open. Leaves the list alone when it
+    /// is still right, so that it keeps its scroll position.
+    /// </summary>
+    public async Task RefreshIfChangedAsync()
+    {
+        // The trip that is being recorded changes with every GPS point and is not finished yet.
+        if (IsLoading || GpsDataStorageService.IsTripInProgress || shownVersion == Repository.DataVersion)
+        {
+            return;
+        }
+
+        var version = Repository.DataVersion;
+        var stored = (await Repository.GetAllAsync<Trip>()).Select(trip => trip.ID).ToHashSet();
+        if (stored.SetEquals(allTrips.Select(trip => trip.ID)))
+        {
+            shownVersion = version;
+            return;
+        }
+
+        await GetTrips();
+    }
+
     private async Task GetTrips()
     {
         try
@@ -182,6 +217,7 @@ public partial class TripTabPageViewModel : ObservableObject
         // so pulling them in for every trip made this the most expensive read in the app - while the
         // cards only need the trip's own values and its type. The overview reads the points of the
         // one trip it opens.
+        shownVersion = Repository.DataVersion;
         var orderedTrips = (await Repository.GetAllAsync<Trip>(
                 trip => trip.TripType!,
                 trip => trip.Weather!,
@@ -226,6 +262,8 @@ public partial class TripTabPageViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenFilters()
     {
+        tutorial.Report(GuidanceEvents.FilterUsed);
+
         // The sheet counts against the full list, so the counter reflects what a filter would leave
         // behind rather than what happens to be scrolled into view.
         var result = await PopupNavigation.ShowPopupAsync<TripFilterPopupViewModel, TripFilters?>(
@@ -275,6 +313,7 @@ public partial class TripTabPageViewModel : ObservableObject
 
     public async Task RenameTripAsync(Trip trip, string newName)
     {
+        tutorial.Report(GuidanceEvents.TripManaged);
         trip.Name = newName;
         await Repository.Update(trip);
         await GetTrips();
@@ -296,6 +335,10 @@ public partial class TripTabPageViewModel : ObservableObject
         // The fingerprint is a derived summary of the trip, so it goes with it. Leaving it behind
         // would keep a deleted trip listed in every other trip's comparison.
         await fingerprints.RemoveAsync(trip.ID);
+
+        // Otherwise the next sync with another device would bring it back.
+        await deletedTrips.AddAsync(trip.ID);
+        tutorial.Report(GuidanceEvents.TripManaged);
 
         await GetTrips();
     }

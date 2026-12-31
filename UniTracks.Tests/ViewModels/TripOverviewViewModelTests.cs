@@ -31,7 +31,8 @@ public sealed class TripOverviewViewModelTests
                 Repository,
                 Fingerprints,
                 new FakeTrackSmoothingSettings(),
-                new FakeMapStyleSettings());
+                new FakeMapStyleSettings(),
+                Tutorials.Create());
         }
 
         public FakeNavigationService Navigation { get; } = new();

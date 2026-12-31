@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="UniTracks.Maui.Views.Pages.SyncPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:UniTracks.ViewModels.Pages;assembly=UniTracks.ViewModels"
+    Title="Geräte abgleichen"
+    x:DataType="vm:SyncPageViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" MaximumWidthRequest="720" Spacing="16">
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource TitleLabel}" Text="So geht es" />
+                    <Label
+                        FontSize="14"
+                        LineHeight="1.3"
+                        Text="Öffne diese Seite auf beiden Geräten. Sie finden sich, wenn sie im selben WLAN sind. Beim ersten Mal koppelst du sie mit einer Zahl."
+                        TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="{Binding HasProblem}" Stroke="{StaticResource Warning}" Style="{StaticResource CardBorder}">
+                <Label FontSize="14" LineHeight="1.3" Text="{Binding Problem}" />
+            </Border>
+
+            <HorizontalStackLayout IsVisible="{Binding IsSearching}" Spacing="12">
+                <ActivityIndicator IsRunning="{Binding IsSearching}" VerticalOptions="Center" />
+                <Label Style="{StaticResource SubtitleLabel}" Text="Suche nach Geräten …" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout IsVisible="{Binding IsBusy}" Spacing="12">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" VerticalOptions="Center" />
+                <Label Style="{StaticResource SubtitleLabel}" Text="{Binding BusyText}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Devices}" IsEnabled="{Binding IsIdle}" Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SyncDeviceRow">
+                        <Border Style="{StaticResource CardBorder}">
+                            <VerticalStackLayout Spacing="12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Style="{StaticResource TitleLabel}" Text="{Binding Name}" />
+                                    <Label Style="{StaticResource SubtitleLabel}" Text="{Binding State}" />
+                                </VerticalStackLayout>
+                                <Button
+                                    Command="{Binding PairCommand, Source={RelativeSource AncestorType={x:Type vm:SyncPageViewModel}}, x:DataType=vm:SyncPageViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    IsVisible="{Binding IsNew}"
+                                    Text="Koppeln" />
+                                <Button
+                                    Command="{Binding SyncCommand, Source={RelativeSource AncestorType={x:Type vm:SyncPageViewModel}}, x:DataType=vm:SyncPageViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    IsVisible="{Binding IsPaired}"
+                                    Text="Trips abgleichen" />
+                                <Button
+                                    Command="{Binding ForgetCommand, Source={RelativeSource AncestorType={x:Type vm:SyncPageViewModel}}, x:DataType=vm:SyncPageViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    IsVisible="{Binding IsPaired}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Text="Kopplung aufheben" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label
+                FontSize="12"
+                LineHeight="1.3"
+                Text="Abgeglichen werden nur Trips, die auf einem der Geräte fehlen. Gelöscht wird nichts, und Trips, die du einzeln gelöscht hast, kommen nicht zurück. Änderungen an einem Trip, den schon beide haben, werden nicht übertragen. Profil und Spielstände bleiben auf jedem Gerät für sich."
+                TextColor="{StaticResource TextMuted}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

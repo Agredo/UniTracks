@@ -7,262 +7,266 @@
     xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:UniTracks.ViewModels.Pages;assembly=UniTracks.ViewModels"
     xmlns:games="clr-namespace:UniTracks.Games.TowerDefense;assembly=UniTracks.Games"
+    xmlns:tutorial="clr-namespace:AgredoApplication.Maui.Tutorial;assembly=AgredoApplication.Maui.Tutorial"
     Title="Trail Defense"
     x:DataType="viewModels:TowerDefensePageViewModel">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <!-- The tours lie on top. With their layer in place nothing has to move for them while the page is open. -->
+    <tutorial:TutorialLayer>
+        <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Top bar: coins + energy + buy-energy + lives + wave + sell toggle. Horizontally
-             scrollable so every stat stays reachable on narrow screens. -->
-        <ScrollView Grid.Row="0" HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-            <HorizontalStackLayout Padding="12,10" Spacing="8">
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
-                    <HorizontalStackLayout Spacing="6">
-                        <Label FontSize="16" Text="🪙" VerticalOptions="Center" />
-                        <Label Style="{StaticResource TitleLabel}" Text="{Binding Profile.Coins, StringFormat='{0:N0}'}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
-                    <HorizontalStackLayout Spacing="6">
-                        <Label FontSize="16" Text="⚡" VerticalOptions="Center" />
-                        <Label Style="{StaticResource TitleLabel}" Text="{Binding EnergyLabel}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding BuyEnergyCommand}" CommandParameter="{Binding EnergyPackSize}" />
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout Spacing="0" HorizontalOptions="Center">
-                        <Label FontSize="15" HorizontalTextAlignment="Center" Style="{StaticResource TitleLabel}" Text="{Binding EnergyPackSize, StringFormat='+{0} ⚡'}" />
-                        <Label FontSize="10" HorizontalTextAlignment="Center" Style="{StaticResource SubtitleLabel}" Text="{Binding EnergyPackCost, StringFormat='{0} 🪙'}" />
+            <!-- Top bar: coins + energy + buy-energy + lives + wave + sell toggle. Horizontally
+                 scrollable so every stat stays reachable on narrow screens. -->
+            <ScrollView Grid.Row="0" HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                <HorizontalStackLayout Padding="12,10" Spacing="8">
+                    <Border Padding="12,8" Style="{StaticResource CardBorder}">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label FontSize="16" Text="🪙" VerticalOptions="Center" />
+                            <Label Style="{StaticResource TitleLabel}" Text="{Binding Profile.Coins, StringFormat='{0:N0}'}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border tutorial:TutorialTarget.Name="defense.energy" Padding="12,8" Style="{StaticResource CardBorder}">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label FontSize="16" Text="⚡" VerticalOptions="Center" />
+                            <Label Style="{StaticResource TitleLabel}" Text="{Binding EnergyLabel}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Padding="12,8" Style="{StaticResource CardBorder}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding BuyEnergyCommand}" CommandParameter="{Binding EnergyPackSize}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="0" HorizontalOptions="Center">
+                            <Label FontSize="15" HorizontalTextAlignment="Center" Style="{StaticResource TitleLabel}" Text="{Binding EnergyPackSize, StringFormat='+{0} ⚡'}" />
+                            <Label FontSize="10" HorizontalTextAlignment="Center" Style="{StaticResource SubtitleLabel}" Text="{Binding EnergyPackCost, StringFormat='{0} 🪙'}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Padding="12,8" Style="{StaticResource CardBorder}">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label FontSize="16" Text="❤️" VerticalOptions="Center" />
+                            <Label Style="{StaticResource TitleLabel}" Text="{Binding LivesLabel}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Padding="12,8" Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Spacing="0">
+                            <Label Style="{StaticResource TitleLabel}" Text="{Binding WaveLabel}" />
+                            <Label FontSize="10" Style="{StaticResource SubtitleLabel}" Text="{Binding BestLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Padding="12,8" Style="{StaticResource CardBorder}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleSellModeCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label FontSize="18" Text="💥" VerticalOptions="Center" HorizontalOptions="Center" />
+                        <Border.Triggers>
+                            <DataTrigger Binding="{Binding IsSellMode}" TargetType="Border" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
+                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                    </Border>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- Defense map with game-over overlay -->
+            <Grid Grid.Row="1">
+                <gameControls:DefenseMapView
+                    GhostTower="{Binding SelectedTower}"
+                    State="{Binding State}"
+                    TickCommand="{Binding TickCommand}"
+                    TileTappedCommand="{Binding TileTappedCommand}" />
+
+                <Border
+                    BackgroundColor="#CC121A14"
+                    IsVisible="{Binding IsLost}"
+                    Padding="28"
+                    Stroke="{StaticResource Accent}"
+                    StrokeThickness="2"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label
+                            FontSize="26"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource TitleLabel}"
+                            Text="Der Trail ist überrannt! 🦟" />
+                        <Label
+                            FontSize="13"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource SubtitleLabel}"
+                            Text="{Binding ResultLabel}" />
+                        <Button Command="{Binding RestartCommand}" Text="🔄 Neue Runde" />
                     </VerticalStackLayout>
                 </Border>
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
-                    <HorizontalStackLayout Spacing="6">
-                        <Label FontSize="16" Text="❤️" VerticalOptions="Center" />
-                        <Label Style="{StaticResource TitleLabel}" Text="{Binding LivesLabel}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
-                    <VerticalStackLayout Spacing="0">
-                        <Label Style="{StaticResource TitleLabel}" Text="{Binding WaveLabel}" />
-                        <Label FontSize="10" Style="{StaticResource SubtitleLabel}" Text="{Binding BestLabel}" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Padding="12,8" Style="{StaticResource CardBorder}">
+            </Grid>
+
+            <!-- Bottom panel: wave button + hint + tower shop -->
+            <VerticalStackLayout Grid.Row="2" Padding="16,8,16,16" Spacing="8">
+
+                <Border tutorial:TutorialTarget.Name="defense.wave" Padding="14,10" IsVisible="{Binding CanStartWave}" Style="{StaticResource CardBorder}">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ToggleSellModeCommand}" />
+                        <TapGestureRecognizer Command="{Binding StartWaveCommand}" />
                     </Border.GestureRecognizers>
-                    <Label FontSize="18" Text="💥" VerticalOptions="Center" HorizontalOptions="Center" />
+                    <Label
+                        HorizontalTextAlignment="Center"
+                        Style="{StaticResource TitleLabel}"
+                        Text="{Binding WaveLabel, StringFormat='▶ {0} starten'}" />
                     <Border.Triggers>
-                        <DataTrigger Binding="{Binding IsSellMode}" TargetType="Border" Value="True">
-                            <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
+                        <DataTrigger Binding="{Binding CanStartWave}" TargetType="Border" Value="True">
                             <Setter Property="Stroke" Value="{StaticResource Accent}" />
                         </DataTrigger>
                     </Border.Triggers>
                 </Border>
-            </HorizontalStackLayout>
-        </ScrollView>
 
-        <!-- Defense map with game-over overlay -->
-        <Grid Grid.Row="1">
-            <gameControls:DefenseMapView
-                GhostTower="{Binding SelectedTower}"
-                State="{Binding State}"
-                TickCommand="{Binding TickCommand}"
-                TileTappedCommand="{Binding TileTappedCommand}" />
-
-            <Border
-                BackgroundColor="#CC121A14"
-                IsVisible="{Binding IsLost}"
-                Padding="28"
-                Stroke="{StaticResource Accent}"
-                StrokeThickness="2"
-                HorizontalOptions="Center"
-                VerticalOptions="Center">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="20" />
-                </Border.StrokeShape>
-                <VerticalStackLayout Spacing="12">
-                    <Label
-                        FontSize="26"
-                        HorizontalTextAlignment="Center"
-                        Style="{StaticResource TitleLabel}"
-                        Text="Der Trail ist überrannt! 🦟" />
-                    <Label
-                        FontSize="13"
-                        HorizontalTextAlignment="Center"
-                        Style="{StaticResource SubtitleLabel}"
-                        Text="{Binding ResultLabel}" />
-                    <Button Command="{Binding RestartCommand}" Text="🔄 Neue Runde" />
-                </VerticalStackLayout>
-            </Border>
-        </Grid>
-
-        <!-- Bottom panel: wave button + hint + tower shop -->
-        <VerticalStackLayout Grid.Row="2" Padding="16,8,16,16" Spacing="8">
-
-            <Border Padding="14,10" IsVisible="{Binding CanStartWave}" Style="{StaticResource CardBorder}">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding StartWaveCommand}" />
-                </Border.GestureRecognizers>
                 <Label
-                    HorizontalTextAlignment="Center"
-                    Style="{StaticResource TitleLabel}"
-                    Text="{Binding WaveLabel, StringFormat='▶ {0} starten'}" />
-                <Border.Triggers>
-                    <DataTrigger Binding="{Binding CanStartWave}" TargetType="Border" Value="True">
-                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
-                    </DataTrigger>
-                </Border.Triggers>
-            </Border>
-
-            <Label
-                FontSize="12"
-                HorizontalTextAlignment="Center"
-                Style="{StaticResource SubtitleLabel}"
-                Text="{Binding ModeHint}" />
-
-            <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-                <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding ShopItems}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="viewModels:TowerShopItemViewModel">
-                            <Border Padding="12,8" Style="{StaticResource CardBorder}" WidthRequest="92">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectTowerCommand}" CommandParameter="{Binding .}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="2">
-                                    <Label FontSize="24" HorizontalTextAlignment="Center" Text="{Binding Icon}" />
-                                    <Label
-                                        FontSize="11"
-                                        HorizontalTextAlignment="Center"
-                                        Style="{StaticResource TitleLabel}"
-                                        Text="{Binding Name}" />
-                                    <Label
-                                        FontSize="10"
-                                        HorizontalTextAlignment="Center"
-                                        IsVisible="{Binding IsUnlocked}"
-                                        Style="{StaticResource StatLabel}"
-                                        Text="{Binding EnergyCost, StringFormat='{0} ⚡'}" />
-                                    <Label
-                                        FontSize="9"
-                                        HorizontalTextAlignment="Center"
-                                        IsVisible="{Binding IsUnlocked, Converter={mct:InvertedBoolConverter}}"
-                                        Style="{StaticResource StatLabel}"
-                                        Text="{Binding LockLabel}" />
-                                </VerticalStackLayout>
-                                <Border.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectedTower.Id}"
-                                        TargetType="Border"
-                                        Value="{Binding Id}">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
-                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsUnlocked}" TargetType="Border" Value="False">
-                                        <Setter Property="Opacity" Value="0.45" />
-                                    </DataTrigger>
-                                </Border.Triggers>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </HorizontalStackLayout>
-            </ScrollView>
-        </VerticalStackLayout>
-
-        <!-- Full-screen map-selection page shown at the start of a run. Rendered as the last
-             child of the root grid spanning all rows so it fully covers HUD + map + shop —
-             an opaque screen of its own, not an overlay on the play field. Each trail gets a
-             live isometric mini-map so the player sees its shape, curves and build space. -->
-        <Grid
-            Grid.RowSpan="3"
-            BackgroundColor="#FF0F1D18"
-            IsVisible="{Binding IsChoosingMap}"
-            Padding="24">
-            <Grid
-                RowDefinitions="Auto,Auto,Auto,*"
-                RowSpacing="14"
-                HorizontalOptions="Center"
-                MaximumWidthRequest="680">
-                <Label
-                    FontSize="28"
-                    HorizontalTextAlignment="Center"
-                    Style="{StaticResource TitleLabel}"
-                    Text="Wähle deinen Trail" />
-                <Label
-                    Grid.Row="1"
-                    FontSize="13"
+                    FontSize="12"
                     HorizontalTextAlignment="Center"
                     Style="{StaticResource SubtitleLabel}"
-                    Text="Jede Karte hat ihren eigenen Weg und ihr eigenes Tempo. Wähle die Schwierigkeit, die zu deinem Sportpensum passt." />
-                <Button
-                    Grid.Row="2"
-                    BackgroundColor="{StaticResource Accent}"
-                    Command="{Binding ResumeMapCommand}"
-                    IsVisible="{Binding CanResume}"
-                    Text="{Binding ResumeLabel}" />
-                <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
-                    <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Maps}">
+                    Text="{Binding ModeHint}" />
+
+                <ScrollView tutorial:TutorialTarget.Name="defense.shop" HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                    <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding ShopItems}">
                         <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="viewModels:DefenseMapItemViewModel">
-                                <Border Padding="14" Style="{StaticResource CardBorder}">
+                            <DataTemplate x:DataType="viewModels:TowerShopItemViewModel">
+                                <Border Padding="12,8" Style="{StaticResource CardBorder}" WidthRequest="92">
                                     <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectMapCommand}" CommandParameter="{Binding .}" />
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectTowerCommand}" CommandParameter="{Binding .}" />
                                     </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label FontSize="24" HorizontalTextAlignment="Center" Text="{Binding Icon}" />
+                                        <Label
+                                            FontSize="11"
+                                            HorizontalTextAlignment="Center"
+                                            Style="{StaticResource TitleLabel}"
+                                            Text="{Binding Name}" />
+                                        <Label
+                                            FontSize="10"
+                                            HorizontalTextAlignment="Center"
+                                            IsVisible="{Binding IsUnlocked}"
+                                            Style="{StaticResource StatLabel}"
+                                            Text="{Binding EnergyCost, StringFormat='{0} ⚡'}" />
+                                        <Label
+                                            FontSize="9"
+                                            HorizontalTextAlignment="Center"
+                                            IsVisible="{Binding IsUnlocked, Converter={mct:InvertedBoolConverter}}"
+                                            Style="{StaticResource StatLabel}"
+                                            Text="{Binding LockLabel}" />
+                                    </VerticalStackLayout>
                                     <Border.Triggers>
-                                        <DataTrigger Binding="{Binding IsLocked}" TargetType="Border" Value="True">
-                                            <Setter Property="Opacity" Value="0.55" />
+                                        <DataTrigger
+                                            Binding="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectedTower.Id}"
+                                            TargetType="Border"
+                                            Value="{Binding Id}">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsUnlocked}" TargetType="Border" Value="False">
+                                            <Setter Property="Opacity" Value="0.45" />
                                         </DataTrigger>
                                     </Border.Triggers>
-                                    <VerticalStackLayout Spacing="10">
-                                        <gameControls:DefenseMapPreview
-                                            HeightRequest="150"
-                                            HorizontalOptions="Fill"
-                                            Map="{Binding Map}" />
-                                        <VerticalStackLayout Spacing="6">
-                                            <HorizontalStackLayout Spacing="8">
-                                                <Label
-                                                    FontSize="22"
-                                                    Text="{Binding Map.Icon}"
-                                                    VerticalOptions="Center" />
-                                                <Label
-                                                    FontSize="18"
-                                                    LineBreakMode="TailTruncation"
-                                                    Style="{StaticResource TitleLabel}"
-                                                    Text="{Binding Map.Name}"
-                                                    VerticalOptions="Center" />
-                                            </HorizontalStackLayout>
-                                            <Label
-                                                FontSize="13"
-                                                Style="{StaticResource SubtitleLabel}"
-                                                Text="{Binding Map.Description}" />
-                                            <Label
-                                                FontSize="13"
-                                                IsVisible="{Binding IsLocked}"
-                                                Style="{StaticResource StatLabel}"
-                                                Text="{Binding LockLabel}" />
-                                            <HorizontalStackLayout Margin="0,4,0,0" Spacing="14">
-                                                <Label
-                                                    FontSize="14"
-                                                    Style="{StaticResource StatLabel}"
-                                                    Text="{Binding Map.Stars}" />
-                                                <Label
-                                                    FontSize="13"
-                                                    Style="{StaticResource StatLabel}"
-                                                    Text="{Binding Map.StartLives, StringFormat='❤️ {0}'}" />
-                                                <Label
-                                                    FontSize="13"
-                                                    Style="{StaticResource StatLabel}"
-                                                    Text="{Binding Map.BuildableCount, StringFormat='🔨 {0} Felder'}" />
-                                            </HorizontalStackLayout>
-                                        </VerticalStackLayout>
-                                    </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                    </HorizontalStackLayout>
                 </ScrollView>
+            </VerticalStackLayout>
+
+            <!-- Full-screen map-selection page shown at the start of a run. Rendered as the last
+                 child of the root grid spanning all rows so it fully covers HUD + map + shop —
+                 an opaque screen of its own, not an overlay on the play field. Each trail gets a
+                 live isometric mini-map so the player sees its shape, curves and build space. -->
+            <Grid
+                Grid.RowSpan="3"
+                BackgroundColor="#FF0F1D18"
+                IsVisible="{Binding IsChoosingMap}"
+                Padding="24">
+                <Grid
+                    RowDefinitions="Auto,Auto,Auto,*"
+                    RowSpacing="14"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="680">
+                    <Label
+                        FontSize="28"
+                        HorizontalTextAlignment="Center"
+                        Style="{StaticResource TitleLabel}"
+                        Text="Wähle deinen Trail" />
+                    <Label
+                        Grid.Row="1"
+                        FontSize="13"
+                        HorizontalTextAlignment="Center"
+                        Style="{StaticResource SubtitleLabel}"
+                        Text="Jede Karte hat ihren eigenen Weg und ihr eigenes Tempo. Wähle die Schwierigkeit, die zu deinem Sportpensum passt." />
+                    <Button
+                        Grid.Row="2"
+                        BackgroundColor="{StaticResource Accent}"
+                        Command="{Binding ResumeMapCommand}"
+                        IsVisible="{Binding CanResume}"
+                        Text="{Binding ResumeLabel}" />
+                    <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
+                        <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Maps}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:DefenseMapItemViewModel">
+                                    <Border Padding="14" Style="{StaticResource CardBorder}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TowerDefensePageViewModel}}, Path=SelectMapCommand}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger Binding="{Binding IsLocked}" TargetType="Border" Value="True">
+                                                <Setter Property="Opacity" Value="0.55" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <VerticalStackLayout Spacing="10">
+                                            <gameControls:DefenseMapPreview
+                                                HeightRequest="150"
+                                                HorizontalOptions="Fill"
+                                                Map="{Binding Map}" />
+                                            <VerticalStackLayout Spacing="6">
+                                                <HorizontalStackLayout Spacing="8">
+                                                    <Label
+                                                        FontSize="22"
+                                                        Text="{Binding Map.Icon}"
+                                                        VerticalOptions="Center" />
+                                                    <Label
+                                                        FontSize="18"
+                                                        LineBreakMode="TailTruncation"
+                                                        Style="{StaticResource TitleLabel}"
+                                                        Text="{Binding Map.Name}"
+                                                        VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                                <Label
+                                                    FontSize="13"
+                                                    Style="{StaticResource SubtitleLabel}"
+                                                    Text="{Binding Map.Description}" />
+                                                <Label
+                                                    FontSize="13"
+                                                    IsVisible="{Binding IsLocked}"
+                                                    Style="{StaticResource StatLabel}"
+                                                    Text="{Binding LockLabel}" />
+                                                <HorizontalStackLayout Margin="0,4,0,0" Spacing="14">
+                                                    <Label
+                                                        FontSize="14"
+                                                        Style="{StaticResource StatLabel}"
+                                                        Text="{Binding Map.Stars}" />
+                                                    <Label
+                                                        FontSize="13"
+                                                        Style="{StaticResource StatLabel}"
+                                                        Text="{Binding Map.StartLives, StringFormat='❤️ {0}'}" />
+                                                    <Label
+                                                        FontSize="13"
+                                                        Style="{StaticResource StatLabel}"
+                                                        Text="{Binding Map.BuildableCount, StringFormat='🔨 {0} Felder'}" />
+                                                </HorizontalStackLayout>
+                                            </VerticalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Grid>
             </Grid>
         </Grid>
-    </Grid>
+    </tutorial:TutorialLayer>
 </ContentPage>

@@ -3,6 +3,7 @@
     x:Class="UniTracks.Maui.Views.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:tutorial="clr-namespace:AgredoApplication.Maui.Tutorial;assembly=AgredoApplication.Maui.Tutorial"
     xmlns:viewModels="clr-namespace:UniTracks.ViewModels.Pages;assembly=UniTracks.ViewModels"
     Title="Einstellungen"
     x:DataType="viewModels:SettingsPageViewModel">
@@ -194,6 +195,15 @@
                             Text="{Binding LastImportText}"
                             TextColor="{StaticResource TextMuted}" />
                         <Button
+                            tutorial:TutorialTarget.Name="settings.sync"
+                            Command="{Binding OpenSyncCommand}"
+                            Text="Geräte abgleichen" />
+                        <Label
+                            FontSize="11"
+                            Text="Trips mit einem anderen Gerät im selben WLAN austauschen, ohne Konto und ohne Cloud"
+                            TextColor="{StaticResource TextMuted}" />
+                        <Button
+                            tutorial:TutorialTarget.Name="settings.backup"
                             Command="{Binding SaveDatabaseCopyCommand}"
                             IsEnabled="{Binding IsNotBusy}"
                             Text="In Dateien speichern" />
@@ -256,6 +266,14 @@
                         <Label
                             FontSize="11"
                             Text="Die Versionshinweise zu dieser Version erneut anzeigen"
+                            TextColor="{StaticResource TextMuted}" />
+                        <Button
+                            Command="{Binding ShowTourCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            Text="Einführung wiederholen" />
+                        <Label
+                            FontSize="11"
+                            Text="Die Tour durch die App und alle Tipps noch einmal zeigen"
                             TextColor="{StaticResource TextMuted}" />
                     </VerticalStackLayout>
                 </Border>

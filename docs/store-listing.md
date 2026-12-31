@@ -30,6 +30,9 @@ UniTracks erkennt, wenn du dieselbe Strecke noch einmal läufst. Vergleiche bis 
 DRANBLEIBEN
 Sammle Erfahrungspunkte, Erfolge und Münzen mit jeder Aktivität. Damit baust du im Spiel-Tab eine kleine Stadt, verteidigst den Trail oder richtest dein Basislager ein. Neue Münzen verdienst du mit Bewegung, echtes Geld kostet nichts davon.
 
+AUF ALLEN GERÄTEN
+Handy, Tablet und PC tauschen ihre Trips direkt im WLAN aus, verschlüsselt, ohne Konto und ohne Cloud. Es wird nur ergänzt, was fehlt.
+
 DEINE DATEN BLEIBEN BEI DIR
 Alles liegt in einer Datenbank auf deinem Gerät, die du als Datei sichern und wieder einlesen kannst. Ins Internet geht UniTracks nur, um Karten zu laden und um Feedback zu senden, das du selbst schreibst.
 
@@ -50,6 +53,7 @@ Zeichne Läufe, Touren und Spaziergänge auf, sieh deine Strecke auf der Karte u
 - Kilometerzeiten, Höhenprofil und Bestzeiten
 - Erfolge, Level und Serien
 - Drei Spiele, die deine Bewegung belohnen
+- Trips mit deinen anderen Geräten abgleichen, direkt im WLAN
 - Datenbank sichern und wieder einlesen
 - Kein Konto, keine Werbung, kein Tracking
 
@@ -77,6 +81,9 @@ UniTracks notices when you take the same route again. Compare up to eight trips 
 KEEP GOING
 Collect experience points, achievements and coins with every activity. Use them in the game tab to build a small town, defend the trail or set up your base camp. You earn new coins by moving, and nothing costs real money.
 
+ON ALL YOUR DEVICES
+Phone, tablet and PC exchange their trips directly over your Wi-Fi, encrypted, without an account and without a cloud. Only missing trips are added.
+
 YOUR DATA STAYS WITH YOU
 Everything is stored in a database on your device, which you can save as a file and import again. UniTracks only goes online to load maps and to send feedback that you write yourself.
 
@@ -95,6 +102,7 @@ Record runs, tours and walks, see your route on the map and compare yourself wit
 - Kilometer splits, elevation profile and best times
 - Achievements, levels and streaks
 - Three games that reward your activity
+- Sync trips with your other devices, directly over Wi-Fi
 - Save your database and import it again
 - No account, no ads, no tracking
 

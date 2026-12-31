@@ -2,6 +2,8 @@ using System.Linq.Expressions;
 using AgredoApplication.MVVM.Services.Abstractions.Application;
 using AgredoApplication.MVVM.Services.Abstractions.IO;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
+using AgredoApplication.Tutorial;
+using AgredoApplication.WhatsNew;
 using UniTracks.Data.Repository;
 using UniTracks.Models.GPS;
 using UniTracks.Services.ApplicationModel;
@@ -9,6 +11,8 @@ using UniTracks.Services.ApplicationModel.Permissions;
 using UniTracks.Services.Data;
 using UniTracks.Services.Dispatching;
 using UniTracks.Services.Location;
+using UniTracks.Services.Sync;
+using UniTracks.ViewModels.Guidance;
 using LocationModel = UniTracks.Models.Location.Location;
 
 namespace UniTracks.Tests.ViewModels.Fakes;
@@ -135,21 +139,56 @@ internal sealed class FakePopupNavigationService : IPopupNavigationService
 }
 
 /// <summary>Counts how often the notes were shown, so the settings button can be checked.</summary>
-internal sealed class FakeChangelogPresenter : UniTracks.ViewModels.Changelog.IChangelogPresenter
+internal sealed class FakeWhatsNewPresenter : IWhatsNewPresenter
 {
     public int Shown { get; private set; }
 
-    public Task ShowIfUnseenAsync()
-    {
-        Shown++;
-        return Task.CompletedTask;
-    }
+    public Task<bool> ShowIfNewAsync() => Task.FromResult(false);
 
     public Task ShowAsync()
     {
         Shown++;
         return Task.CompletedTask;
     }
+}
+
+internal sealed class FakeWelcomeService : IWelcomeService
+{
+    public int ToursShown { get; private set; }
+
+    public Task ShowIfDueAsync() => Task.CompletedTask;
+
+    public Task ShowTourAgainAsync()
+    {
+        ToursShown++;
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class FakeDeletedTrips : IDeletedTrips
+{
+    public List<Guid> Ids { get; } = [];
+
+    public Task<IReadOnlyList<Guid>> GetAllAsync() => Task.FromResult<IReadOnlyList<Guid>>([.. Ids]);
+
+    public Task AddAsync(Guid tripId)
+    {
+        Ids.Add(tripId);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>The real engine with the real plan, so a test sees what the user would see.</summary>
+internal static class Tutorials
+{
+    public static TutorialEngine Create(out TutorialState state)
+    {
+        var store = new MemoryTutorialStore();
+        state = store.Load();
+        return new TutorialEngine(UniTracksTutorials.Create(), store, TimeProvider.System);
+    }
+
+    public static TutorialEngine Create() => Create(out _);
 }
 
 internal sealed class FakeLocationService : ILocationService
