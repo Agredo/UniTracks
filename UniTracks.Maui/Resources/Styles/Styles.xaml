@@ -49,9 +49,11 @@
                             <Setter Property="BackgroundColor" Value="{StaticResource CardAlt}" />
                         </VisualState.Setters>
                     </VisualState>
+                    <!-- Not the background: buttons without one (outlined ones, and those that lie over a card)
+                         would turn into a mint area that hides their text. -->
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="#6CF0A5" />
+                            <Setter Property="Opacity" Value="0.85" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
