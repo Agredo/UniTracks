@@ -2,12 +2,12 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using AgredoApplication.MVVM.Services.Abstractions.Application;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
+using AgredoApplication.Tutorial;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UniTracks.Data.Repository;
 using UniTracks.Models.Constants;
 using UniTracks.Models.Trip;
-using UniTracks.Models.User;
 using UniTracks.Services.ApplicationModel;
 using UniTracks.Services.ApplicationModel.Permissions;
 using UniTracks.Services.Data;
@@ -15,6 +15,7 @@ using UniTracks.Services.Dispatching;
 using UniTracks.Services.Location;
 using UniTracks.Services.Settings;
 using UniTracks.ViewModels.Controls.Popups;
+using UniTracks.ViewModels.Guidance;
 using UniTracks.ViewModels.PermissionUtils;
 using UniTracks.ViewModels.Recording;
 
@@ -50,6 +51,8 @@ public partial class RecordTripTabPageViewModel : ObservableObject
     private const string RedColor = "#FF0000";
     private const string WhiteColor = "#FFFFFF";
 
+    private readonly ITutorialEngine tutorial;
+
     private readonly Stopwatch stopWatch = new Stopwatch();
 
     private bool restoringTripType;
@@ -67,8 +70,10 @@ public partial class RecordTripTabPageViewModel : ObservableObject
         IRepository repository,
         IGpsDataStorageService gpsDataStorageService,
         IRecordingRemoteControls remoteControls,
-        IRecordingSettings recordingSettings)
+        IRecordingSettings recordingSettings,
+        ITutorialEngine tutorial)
     {
+        this.tutorial = tutorial;
         Navigation = navigation;
         PopupNavigation = popupNavigation;
         LocationService = locationService;
@@ -493,11 +498,6 @@ public partial class RecordTripTabPageViewModel : ObservableObject
     [RelayCommand]
     private async Task StartListening()
     {
-        if (!(await Repository.GetAllAsync<User>()).Any())
-        {
-            await PopupNavigation.ShowPopupAsync<UserCreationPopupViewModel>();
-        }
-
         if (IsRecording)
         {
             PauseRecording();
@@ -602,6 +602,7 @@ public partial class RecordTripTabPageViewModel : ObservableObject
 
         // Tell the lock screen what is running and how long, so its buttons match the app.
         RemoteControls.Update(RecordingRemoteState.Recording, stopWatch.Elapsed);
+        tutorial.Report(GuidanceEvents.RecordingStarted);
     }
 
     /// <summary>Stopwatch label: compact "mm:ss", expanding to "h:mm:ss" past one hour.</summary>
@@ -644,6 +645,7 @@ public partial class RecordTripTabPageViewModel : ObservableObject
         if (GpsDataStorageService.IsTripInProgress)
         {
             GpsDataStorageService.FinalizeTrip();
+            tutorial.Report(GuidanceEvents.TripRecorded);
         }
 
         StopHealthWatchdog();

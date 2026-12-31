@@ -1,3 +1,4 @@
+using AgredoApplication.Maui.Nearby;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +11,6 @@ using UniTracks.Data.Maintenance;
 using UniTracks.Data.Repository;
 using UniTracks.Data.Seeding;
 using UniTracks.Data.SQLite;
-using UniTracks.Maui.Services.Changelog;
 using UniTracks.Maui.Services.Data;
 using UniTracks.Maui.Services.Location;
 using UniTracks.Maui.Services.Settings;
@@ -23,14 +23,13 @@ using UniTracks.Games.CityBuilder.Persistence;
 using UniTracks.Games.Shared.Persistence;
 using UniTracks.Games.TowerDefense.Persistence;
 using UniTracks.Models.Constants;
-using UniTracks.Services.Changelog;
 using UniTracks.Services.Data;
 using UniTracks.Services.Feedback;
 using UniTracks.Services.Game;
 using UniTracks.Services.Location;
 using UniTracks.Services.Settings;
 using UniTracks.Services.Stats;
-using UniTracks.ViewModels.Changelog;
+using UniTracks.Services.Sync;
 using UniTracks.ViewModels.Controls.Popups;
 using UniTracks.ViewModels.Pages;
 using UniTracks.ViewModels.Pages.Tabs;
@@ -55,7 +54,7 @@ public static class MauiProgram
                 // a blurred bitmap whenever any descendant invalidates (PlatformWrapperView
                 // .onDescendantInvalidated in the MAUI Android runtime) and a shaped Border runs a
                 // per-draw clip path, so both cost a full popup rasterisation on every scroll frame:
-                // measured 66 ms/frame (~15 fps) on the changelog popup. The rounded card of each popup
+                // measured 66 ms/frame (~15 fps) on a popup with a long list. The rounded card of each popup
                 // is drawn by the popup's own Border, so neither default is needed.
                 options.SetPopupOptionsDefaults(new DefaultPopupOptionsSettings
                 {
@@ -74,6 +73,8 @@ public static class MauiProgram
                 });
             })
             .UseSkiaSharp()
+            .UseAgredoNearby("_unitracks._tcp")
+            .UseUniTracksGuidance(GetDisplayVersion())
             .ConfigureLifecycleEvents(events =>
             {
 #if WINDOWS
@@ -252,15 +253,11 @@ public static class MauiProgram
         services.AddSingleton<UniTracks.Services.Comparison.ITripFingerprintBackfill, UniTracks.Services.Comparison.TripFingerprintBackfill>();
         services.AddSingleton<UniTracks.Services.Comparison.ITripSimilarityService, UniTracks.Services.Comparison.TripSimilarityService>();
 
-        // Release notes: the JSON catalog is read once, the last shown version is persisted, and the
-        // presenter decides whether the "what's new" popup has to appear.
-        services.AddSingleton<IChangelogService, ChangelogService>();
-        services.AddSingleton<IChangelogState, PreferencesChangelogState>();
-        services.AddSingleton<IChangelogPresenter>(sp => new ChangelogPresenter(
-            sp.GetRequiredService<IChangelogService>(),
-            sp.GetRequiredService<IChangelogState>(),
-            sp.GetRequiredService<AgredoApplication.MVVM.Services.Abstractions.Navigation.IPopupNavigationService>(),
-            GetDisplayVersion()));
+        // Exchanging trips with another device in the same network.
+        services.AddSingleton<ISyncService, SyncService>();
+        services.AddSingleton<IDeletedTrips>(sp => new DeletedTripsFile(Path.Combine(
+            sp.GetRequiredService<AgredoApplication.MVVM.Services.Abstractions.IO.IFileSystem>().AppDataDirectory,
+            "deleted-trips.txt")));
     }
 
     private static void RegisterDataAccess(IServiceCollection services)
@@ -324,14 +321,11 @@ public static class MauiProgram
         services.AddTransient<HelpPage>();
         services.AddTransient<SettingsPage, SettingsPageViewModel>();
         services.AddTransient<ProfilePage, ProfilePageViewModel>();
+        services.AddTransient<SyncPage, SyncPageViewModel>();
     }
 
     private static void RegisterPopups(IServiceCollection services)
     {
-        services.AddTransientPopup<UserCreationPopup, UserCreationPopupViewModel>();
-        services.AddTransient<UserCreationPopupViewModel>();
-        services.AddKeyedTransient<Popup, UserCreationPopup>(typeof(UserCreationPopupViewModel));
-
         services.AddTransientPopup<TripTypeSearchPopup, TripTypeSearchPopupViewModel>();
         services.AddTransient<TripTypeSearchPopupViewModel>();
         services.AddKeyedTransient<Popup, TripTypeSearchPopup>(typeof(TripTypeSearchPopupViewModel));
@@ -343,11 +337,5 @@ public static class MauiProgram
         services.AddTransientPopup<TripFilterPopup, TripFilterPopupViewModel>();
         services.AddTransient<TripFilterPopupViewModel>();
         services.AddKeyedTransient<Popup, TripFilterPopup>(typeof(TripFilterPopupViewModel));
-
-        services.AddTransientPopup<WhatsNewPopup, WhatsNewPopupViewModel>();
-        services.AddTransient<WhatsNewPopupViewModel>(sp => new WhatsNewPopupViewModel(
-            sp.GetRequiredService<IChangelogService>(),
-            GetDisplayVersion()));
-        services.AddKeyedTransient<Popup, WhatsNewPopup>(typeof(WhatsNewPopupViewModel));
     }
 }

@@ -1,3 +1,4 @@
+using AgredoApplication.Tutorial;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
@@ -9,6 +10,7 @@ using UniTracks.Services.Comparison;
 using UniTracks.Services.Settings;
 using UniTracks.Services.Stats;
 using UniTracks.ViewModels.Controls.Popups;
+using UniTracks.ViewModels.Guidance;
 using LocationModel = UniTracks.Models.Location.Location;
 
 namespace UniTracks.ViewModels.Pages;
@@ -17,6 +19,7 @@ public partial class TripOverviewViewModel : ObservableObject
 {
     private static readonly CultureInfo GermanCulture = CultureInfo.GetCultureInfo("de-DE");
 
+    private readonly ITutorialEngine tutorial;
     public INavigationService Navigation { get; }
 
     private readonly IPopupNavigationService popupNavigation;
@@ -96,8 +99,10 @@ public partial class TripOverviewViewModel : ObservableObject
         IRepository repository,
         ITripFingerprintService fingerprintService,
         ITrackSmoothingSettings smoothingSettings,
-        IMapStyleSettings mapStyleSettings)
+        IMapStyleSettings mapStyleSettings,
+        ITutorialEngine tutorial)
     {
+        this.tutorial = tutorial;
         Navigation = navigation;
         this.popupNavigation = popupNavigation;
         this.repository = repository;
@@ -289,11 +294,16 @@ public partial class TripOverviewViewModel : ObservableObject
     [RelayCommand]
     private void ToggleOverlay() => IsOverlayVisible = !IsOverlayVisible;
 
+    /// <summary>The page is on the screen.</summary>
+    public void ReportOpened() => tutorial.Report(GuidanceEvents.TripOpened);
+
     [RelayCommand]
     private async Task OpenDetails()
     {
         if (Trip is not null)
         {
+            tutorial.Report(GuidanceEvents.ChartsOpened);
+
             // The charts read the points off the trip they are handed, so make sure they are there
             // even when the user tapped before the track had finished loading.
             await LoadTrackAsync();
@@ -310,6 +320,7 @@ public partial class TripOverviewViewModel : ObservableObject
     {
         if (Trip is not null)
         {
+            tutorial.Report(GuidanceEvents.CompareOpened);
             await Navigation.ShellNavigationTo("TripComparePage", new Dictionary<string, object> { { "parameter", Trip } });
         }
     }

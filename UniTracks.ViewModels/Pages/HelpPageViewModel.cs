@@ -180,6 +180,19 @@ public partial class HelpPageViewModel : ObservableObject
             },
             new HelpItem
             {
+                Title = "Geräte abgleichen",
+                Icon = "🔄",
+                Body = "Mit »Geräte abgleichen« im Abschnitt »Daten« tauschen zwei Geräte ihre Trips aus, zum Beispiel Handy und PC. Öffne die Seite auf beiden, sie müssen im selben WLAN sein. Beim ersten Mal koppelst du sie: Beide zeigen eine Zahl, und du bestätigst, dass sie gleich ist. Danach tippst du auf einem Gerät auf »Trips abgleichen« und stimmst auf dem anderen zu.\n\n" +
+                       "Übertragen werden nur Trips, die auf einem der Geräte fehlen, verschlüsselt und ohne Umweg über das Internet. Gelöscht wird dabei nichts, und einzeln gelöschte Trips kommen nicht zurück. Änderungen an einem Trip, den schon beide haben, werden nicht übertragen. Profil und Spielstände bleiben auf jedem Gerät für sich, die verdienten Münzen richten sich aber wie immer nach deinen Trips.",
+            },
+            new HelpItem
+            {
+                Title = "Einführung und Tipps",
+                Icon = "💡",
+                Body = "Kleine Tipps erscheinen, wenn sie gerade passen, höchstens einer am Tag. Hast du einen verstanden, kommt er nicht wieder. »Einführung wiederholen« in den Einstellungen zeigt die Tour durch die App noch einmal und danach auch alle Tipps.",
+            },
+            new HelpItem
+            {
                 Title = "Hilfe, Über und Was ist neu",
                 Icon = "ℹ️",
                 Body = "Im Abschnitt »App« der Einstellungen findest du diese Anleitung, die Seite über die App und den Knopf »Was ist neu?«: Er zeigt dir die Versionshinweise zu dieser Version jederzeit erneut — nicht nur einmal nach einem Update.",

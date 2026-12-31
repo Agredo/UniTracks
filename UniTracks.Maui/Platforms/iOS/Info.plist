@@ -6,6 +6,13 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Trips zwischen zwei Geraeten im selben WLAN abgleichen. Ohne beide Eintraege findet die Suche nichts. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>UniTracks sucht im lokalen Netzwerk nach deinen anderen Geräten, um Trips abzugleichen.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_unitracks._tcp</string>
+	</array>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

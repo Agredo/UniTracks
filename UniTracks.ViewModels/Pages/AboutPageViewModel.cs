@@ -142,5 +142,33 @@ public partial class AboutPageViewModel : ObservableObject
             Version = "1.3.0",
             License = "Proprietär (Agredo Application)",
         };
+        yield return new LibraryInfo
+        {
+            Name = "AgredoApplication.Maui.Nearby",
+            Version = "0.1.0",
+            License = "MIT",
+            GitHubUrl = "https://github.com/Agredo/AgredoApplication.Maui.Nearby",
+        };
+        yield return new LibraryInfo
+        {
+            Name = "AgredoApplication.Maui.Onboarding",
+            Version = "0.1.2",
+            License = "MIT",
+            GitHubUrl = "https://github.com/Agredo/AgredoApplication.Maui.Onboarding",
+        };
+        yield return new LibraryInfo
+        {
+            Name = "AgredoApplication.Maui.Tutorial",
+            Version = "0.1.2",
+            License = "MIT",
+            GitHubUrl = "https://github.com/Agredo/AgredoApplication.Maui.Tutorial",
+        };
+        yield return new LibraryInfo
+        {
+            Name = "AgredoApplication.Maui.WhatsNew",
+            Version = "0.1.1",
+            License = "MIT",
+            GitHubUrl = "https://github.com/Agredo/AgredoApplication.Maui.WhatsNew",
+        };
     }
 }

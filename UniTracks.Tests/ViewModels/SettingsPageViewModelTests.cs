@@ -432,12 +432,22 @@ public sealed class SettingsPageViewModelTests
     [Fact]
     public async Task WhatsNewButton_ShowsTheReleaseNotesAgain()
     {
-        var changelog = new FakeChangelogPresenter();
-        var viewModel = Create(changelogPresenter: changelog);
+        var whatsNew = new FakeWhatsNewPresenter();
+        var viewModel = Create(whatsNew: whatsNew);
 
         await viewModel.ShowWhatsNewCommand.ExecuteAsync(null);
 
-        Assert.Equal(1, changelog.Shown);
+        Assert.Equal(1, whatsNew.Shown);
+    }
+
+    [Fact]
+    public async Task TourButton_StartsTheTourAgain()
+    {
+        var welcome = new FakeWelcomeService();
+
+        await Create(welcome: welcome).ShowTourCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, welcome.ToursShown);
     }
 
     private static SettingsPageViewModel Create(
@@ -452,7 +462,8 @@ public sealed class SettingsPageViewModelTests
         FakeFileExportService? fileExportService = null,
         FakeDialogService? dialogService = null,
         FakeNavigationService? navigation = null,
-        FakeChangelogPresenter? changelogPresenter = null) =>
+        FakeWhatsNewPresenter? whatsNew = null,
+        FakeWelcomeService? welcome = null) =>
         new(
             settings ?? new FakeTrackSmoothingSettings(),
             tripCardLayoutSettings ?? new FakeTripCardLayoutSettings(),
@@ -464,7 +475,9 @@ public sealed class SettingsPageViewModelTests
             fileExportService ?? new FakeFileExportService(),
             navigation ?? new FakeNavigationService(),
             dialogService ?? new FakeDialogService(),
-            changelogPresenter ?? new FakeChangelogPresenter())
+            whatsNew ?? new FakeWhatsNewPresenter(),
+            welcome ?? new FakeWelcomeService(),
+            Tutorials.Create())
         {
             HasSeparateBackgroundLocationGrant = hasSeparateGrant
         };

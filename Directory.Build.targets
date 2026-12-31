@@ -8,4 +8,124 @@
 			<RuntimeIdentifier></RuntimeIdentifier>
 		</PropertyGroup>
 	</Target>
+
+	<!-- Architecture guard for MSIX builds, adapted from Penban and UniFit. Fails the build if the app host,
+	     Windows App SDK bootstrapper or main assembly do not match -p:Platform. A mixed package
+	     installs but dies at start-up with FileLoadException. Bypass with
+	     -p:UniTracksSkipWindowsArchitectureCheck=true. -->
+	<UsingTask TaskName="UniTracksGetPeArchitecture"
+			   TaskFactory="RoslynCodeTaskFactory"
+			   AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<ExpectedArchitecture ParameterType="System.String" Required="true" />
+			<Checked ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+			<Mismatches ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System" />
+			<Using Namespace="System.Collections.Generic" />
+			<Using Namespace="System.IO" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				var mismatches = new List<Microsoft.Build.Framework.ITaskItem>();
+				var checkedItems = new List<Microsoft.Build.Framework.ITaskItem>();
+				foreach (var file in Files)
+				{
+					var path = file.ItemSpec;
+					if (string.IsNullOrEmpty(path) || !File.Exists(path))
+					{
+						continue;
+					}
+
+					var architecture = "unknown";
+					using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+					using (var reader = new BinaryReader(stream))
+					{
+						if (stream.Length >= 64)
+						{
+							stream.Position = 0x3C;
+							var peOffset = reader.ReadInt32();
+							if (peOffset > 0 && peOffset + 6 <= stream.Length)
+							{
+								stream.Position = peOffset;
+								if (reader.ReadUInt32() == 0x00004550)
+								{
+									switch (reader.ReadUInt16())
+									{
+										case 0x014C: architecture = "I386"; break;
+										case 0x8664: architecture = "AMD64"; break;
+										case 0xAA64: architecture = "ARM64"; break;
+									}
+								}
+							}
+						}
+					}
+
+					file.SetMetadata("PeArchitecture", architecture);
+					checkedItems.Add(file);
+
+					var isNative = string.Equals(file.GetMetadata("Native"), "true", StringComparison.OrdinalIgnoreCase);
+					var mismatch = isNative
+						? !string.Equals(architecture, ExpectedArchitecture, StringComparison.Ordinal)
+						: architecture != "unknown" && architecture != "I386" &&
+						  !string.Equals(architecture, ExpectedArchitecture, StringComparison.Ordinal);
+
+					if (mismatch)
+					{
+						file.SetMetadata("ExpectedArchitecture", ExpectedArchitecture);
+						mismatches.Add(file);
+					}
+				}
+
+				Mismatches = mismatches.ToArray();
+				Checked = checkedItems.ToArray();
+			]]></Code>
+		</Task>
+	</UsingTask>
+
+	<!-- With a framework-dependent Windows App SDK the Microsoft.Windows.AI.MachineLearning package
+	     still contributes native DLLs to the package payload, although Microsoft.WindowsAppRuntime.2
+	     already ships them. Drop the duplicates from the app package (saves ~17 MB per arch). -->
+	<Target Name="UniTracksRemoveRedundantWindowsMLNativeFiles"
+			BeforeTargets="_ComputeAppxPackagePayload"
+			Condition="'$(UniTracksMsix)' == 'true' And '$(WindowsAppSDKSelfContained)' != 'true' And '$(TargetFramework)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ItemGroup>
+			<PackagingOutputs Remove="@(PackagingOutputs)"
+							  Condition="($([System.String]::Copy('%(PackagingOutputs.Identity)').Contains('microsoft.windows.ai.machinelearning'))) And ('%(PackagingOutputs.TargetPath)' == 'onnxruntime.dll' Or '%(PackagingOutputs.TargetPath)' == 'DirectML.dll' Or '%(PackagingOutputs.TargetPath)' == 'Microsoft.Windows.AI.MachineLearning.dll')" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="UniTracksValidateWindowsArchitecture"
+			Condition="'$(UniTracksMsix)' == 'true' And '$(UniTracksSkipWindowsArchitectureCheck)' != 'true' And '$(TargetFramework)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows' And ('$(Platform)' == 'x64' Or '$(Platform)' == 'arm64' Or '$(Platform)' == 'x86')"
+			BeforeTargets="PrepareForRun">
+
+		<PropertyGroup>
+			<_UniTracksExpectedArchitecture Condition="'$(Platform)' == 'x64'">AMD64</_UniTracksExpectedArchitecture>
+			<_UniTracksExpectedArchitecture Condition="'$(Platform)' == 'arm64'">ARM64</_UniTracksExpectedArchitecture>
+			<_UniTracksExpectedArchitecture Condition="'$(Platform)' == 'x86'">I386</_UniTracksExpectedArchitecture>
+		</PropertyGroup>
+
+		<Error Condition="'$(RuntimeIdentifier)' != 'win-$(Platform)'"
+			   Code="UNITRACKS0001"
+			   Text="RuntimeIdentifier '$(RuntimeIdentifier)' does not match Platform '$(Platform)' for $(TargetFramework). Expected 'win-$(Platform)'. Build with -p:Platform=&lt;x64|arm64&gt; and do not pass -p:RuntimeIdentifier or -p:PlatformTarget." />
+
+		<ItemGroup>
+			<_UniTracksBinaryToCheck Include="$(TargetDir)$(TargetName).exe" Native="true" />
+			<_UniTracksBinaryToCheck Include="$(TargetDir)Microsoft.WindowsAppRuntime.Bootstrap.dll" Native="true" />
+			<_UniTracksBinaryToCheck Include="$(TargetDir)$(TargetName).dll" Native="false" />
+		</ItemGroup>
+
+		<UniTracksGetPeArchitecture Files="@(_UniTracksBinaryToCheck)" ExpectedArchitecture="$(_UniTracksExpectedArchitecture)">
+			<Output TaskParameter="Checked" ItemName="_UniTracksCheckedBinary" />
+			<Output TaskParameter="Mismatches" ItemName="_UniTracksArchitectureMismatch" />
+		</UniTracksGetPeArchitecture>
+
+		<Error Condition="'@(_UniTracksArchitectureMismatch)' != ''"
+			   Code="UNITRACKS0001"
+			   Text="Platform is $(Platform) ($(_UniTracksExpectedArchitecture)), but @(_UniTracksArchitectureMismatch->'%(Identity) [%(PeArchitecture)]', ', ') in $(TargetDir) belong to a different architecture. Build with -p:Platform=$(Platform) only; do not pass -p:RuntimeIdentifier or -p:PlatformTarget." />
+
+		<Message Condition="'@(_UniTracksArchitectureMismatch)' == '' And '@(_UniTracksCheckedBinary)' != ''"
+				 Importance="normal"
+				 Text="UniTracks architecture guard: @(_UniTracksCheckedBinary->'%(Filename)%(Extension) [%(PeArchitecture)]', ', ') match Platform $(Platform) ($(_UniTracksExpectedArchitecture))." />
+	</Target>
 </Project>

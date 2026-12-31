@@ -1,13 +1,15 @@
 using AgredoApplication.MVVM.Services.Abstractions.IO;
 using AgredoApplication.MVVM.Services.Abstractions.Navigation;
 using AgredoApplication.MVVM.Services.Abstractions.UI;
+using AgredoApplication.Tutorial;
+using AgredoApplication.WhatsNew;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UniTracks.Services.ApplicationModel;
 using UniTracks.Services.ApplicationModel.Permissions;
 using UniTracks.Services.Data;
 using UniTracks.Services.Settings;
-using UniTracks.ViewModels.Changelog;
+using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.ViewModels.Pages;
 
@@ -120,7 +122,9 @@ public partial class SettingsPageViewModel : ObservableObject
     private readonly IFileSystem fileSystem;
     private readonly IFileExportService fileExportService;
     private readonly IDialogService dialogService;
-    private readonly IChangelogPresenter changelogPresenter;
+    private readonly IWhatsNewPresenter whatsNew;
+    private readonly IWelcomeService welcome;
+    private readonly ITutorialEngine tutorial;
 
     private PermissionStatus backgroundLocationStatus = PermissionStatus.Unknown;
 
@@ -158,7 +162,9 @@ public partial class SettingsPageViewModel : ObservableObject
         IFileExportService fileExportService,
         INavigationService navigation,
         IDialogService dialogService,
-        IChangelogPresenter changelogPresenter)
+        IWhatsNewPresenter whatsNew,
+        IWelcomeService welcome,
+        ITutorialEngine tutorial)
     {
         this.smoothingSettings = smoothingSettings;
         this.tripCardLayoutSettings = tripCardLayoutSettings;
@@ -169,7 +175,9 @@ public partial class SettingsPageViewModel : ObservableObject
         this.fileSystem = fileSystem;
         this.fileExportService = fileExportService;
         this.dialogService = dialogService;
-        this.changelogPresenter = changelogPresenter;
+        this.whatsNew = whatsNew;
+        this.welcome = welcome;
+        this.tutorial = tutorial;
 
         Navigation = navigation;
 
@@ -291,6 +299,7 @@ public partial class SettingsPageViewModel : ObservableObject
             switch (result.Outcome)
             {
                 case FileExportOutcome.Saved:
+                    tutorial.Report(GuidanceEvents.BackupMade);
                     await dialogService.AlertAsync(
                         "Datenbank gespeichert",
                         $"Die Kopie der Datenbank liegt jetzt hier:\n\n{result.FilePath}\n\n" +
@@ -415,7 +424,14 @@ public partial class SettingsPageViewModel : ObservableObject
 
     /// <summary>Zeigt die Versionshinweise der laufenden Version erneut an.</summary>
     [RelayCommand]
-    private Task ShowWhatsNewAsync() => changelogPresenter.ShowAsync();
+    private Task ShowWhatsNewAsync() => whatsNew.ShowAsync();
+
+    /// <summary>Startet die Tour durch die App noch einmal, danach kommen auch die Tipps wieder.</summary>
+    [RelayCommand]
+    private Task ShowTourAsync() => welcome.ShowTourAgainAsync();
+
+    [RelayCommand]
+    private Task OpenSyncAsync() => Navigation.ShellNavigationTo("SyncPage", new Dictionary<string, object>());
 
     /// <summary>Persists every flip of the switch; the map picks it up on its next appearance.</summary>
     partial void OnTrackSmoothingEnabledChanged(bool value)

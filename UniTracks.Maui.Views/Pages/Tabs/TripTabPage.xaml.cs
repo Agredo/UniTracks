@@ -14,6 +14,10 @@ public partial class TripTabPage : ContentPage
     {
         base.OnAppearing();
         // The compact-card switch may have changed on the settings page while this page was hidden.
-        (BindingContext as TripTabPageViewModel)?.RefreshLayoutSettings();
+        if (BindingContext is TripTabPageViewModel viewModel)
+        {
+            viewModel.RefreshLayoutSettings();
+            _ = viewModel.RefreshIfChangedAsync();
+        }
     }
 }
