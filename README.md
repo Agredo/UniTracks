@@ -216,4 +216,4 @@ Android 12).
 
 ## Datenschutz
 
-UniTracks speichert **alle Daten ausschließlich lokal** auf dem Gerät. Keine Cloud, kein Tracking, keine Analyse-Drittanbieter. Karten-Tiles werden von OpenStreetMap geladen.
+UniTracks speichert **alle Daten ausschließlich lokal** auf dem Gerät. Keine Cloud, kein Tracking, keine Analyse-Drittanbieter. Ins Internet geht die App nur für Karten-Tiles (OpenStreetMap, je nach Kartenstil CARTO oder OpenTopoMap) und für Feedback, das du selbst absendest. Die vollständige [Datenschutzerklärung](docs/privacy-policy.md) gibt es auf Deutsch und Englisch.

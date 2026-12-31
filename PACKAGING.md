@@ -19,8 +19,8 @@ Alles ist vorbereitet, um Installationspakete zu bauen. Vorbild sind die Apps
 | Windows Identity | `21006AgredoApplication.UniTracks` (wie bei Finanzio/Nexile aus dem Partner Center) |
 | Publisher | `CN=B267D9E1-E6F1-4B60-B1C1-BFA75BF2BF2B` |
 
-> ⚠️ Prüfe im Partner Center, ob der Paketname `UniTracks` reserviert ist –
-> sonst `Package.appxmanifest` (Identity `Name`) und ggf. `PublisherDisplayName` anpassen.
+Name, Publisher und `PublisherDisplayName` (`Agredo Application`) stimmen mit dem Produkt im Partner Center
+überein (Store-ID `9NL5QMDB8PJ3`, geprüft am 31.12.2026).
 
 ## Android APK
 
@@ -51,6 +51,31 @@ Alles ist vorbereitet, um Installationspakete zu bauen. Vorbild sind die Apps
   ```
 - Ergebnis: `dist\UniTracks-<Version>-x64.msix` und `dist\UniTracks-<Version>-arm64.msix`
 
+Diese beiden Pakete sind zum direkten Installieren gedacht. Für den Store gibt es ein eigenes Bundle:
+
+## Microsoft Store
+
+```powershell
+pwsh -File scripts\build-release.ps1
+```
+
+| Datei in `dist\` | Zweck |
+|---|---|
+| `UniTracks.Maui_<Version>.0_x64_arm64_bundle.msixupload` | Upload im Partner Center |
+| `UniTracks.Maui_<Version>.0_x64_arm64.msixbundle` | Test auf einem eigenen Gerät |
+| `UniTracks.Maui_<Version>.0_x64_arm64.cer` | Zertifikat, nur bei signiertem Bau |
+
+- Aufbau wie bei UniFit: x64 und arm64 in einem Bundle, eingeschaltet mit `-p:UniTracksMsix=true`. .NET steckt im
+  Paket, das Windows App SDK installiert der Store als Abhängigkeit mit.
+- Nur `-p:Platform` setzen, nie zusätzlich `-p:PlatformTarget` oder `-p:RuntimeIdentifier`. Der Architektur-Check in
+  `Directory.Build.targets` (`UNITRACKS0001`) bricht sonst ab.
+- Fehlt das Zertifikat, baut das Skript unsigniert. Für den Store reicht das, weil Microsoft neu signiert.
+- Auf GitHub baut der Workflow **Store package** dasselbe Bundle und legt es als Artefakt `UniTracks-Store` ab.
+- Texte und Datenschutz für den Store: [docs/store-listing.md](docs/store-listing.md) und
+  [docs/privacy-policy.md](docs/privacy-policy.md).
+- Die Berechtigung `location` im `Package.appxmanifest` ist Pflicht: Ohne sie lehnt MAUI die Standortabfrage im
+  verpackten Zustand ab und es lässt sich kein Trip aufzeichnen.
+
 ### Warum das Build-Skript vor jedem MSIX-Publish aufräumt
 
 Die referenzierten Klassenbibliotheken (`UniTracks.Services`, `UniTracks.Data`, …)
@@ -79,5 +104,10 @@ Zielarchitektur kompilieren.
 ## Versionsnummern
 
 - Android/iOS: `ApplicationDisplayVersion` / `ApplicationVersion` in der csproj.
-- Windows: `Version` im `Package.appxmanifest` und in `app.manifest` (aktuell `1.0.0.2`).
+- Windows: `Version` im `Package.appxmanifest` und in `app.manifest`, immer `<ApplicationDisplayVersion>.0`
+  (aktuell `0.5.3.0`). `scripts\build-release.ps1` bricht ab, wenn das nicht passt. Die vierte Stelle gehört dem Store.
+- Der Store nimmt jede Paketversion nur einmal an, vor jedem neuen Upload also anheben.
+- Früher stand im Manifest `1.0.0.2`. Wer so ein Paket direkt installiert hat, muss es vor der Store-Version
+  deinstallieren, weil Windows sonst einen Rückschritt der Version ablehnt. Dabei gehen die Daten der App verloren,
+  deshalb vorher in den Einstellungen die Datenbank sichern.
 - Dateinamen der Artefakte: `VERSION` in `build-unitracks.bat`.
