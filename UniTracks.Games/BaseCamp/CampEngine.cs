@@ -31,7 +31,7 @@ public static class CampEngine
     {
         var levels = ToLevels(modules);
 
-        int earned = CoinEconomy.ComputeEarned(stats.Trips, stats.Xp, stats.UnlockedAchievements);
+        int earned = CoinEconomy.ComputeEarned(stats);
         int spent = ComputeSpent(levels) + coinsSpentInOtherGames;
         int capacity = CampEconomy.ComputeCapacity(levels);
 

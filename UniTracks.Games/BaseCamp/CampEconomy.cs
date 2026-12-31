@@ -93,19 +93,19 @@ public static class CampEconomy
     /// </summary>
     public static double ComputeFreshness(ActivityStats stats, IReadOnlyList<CampModuleLevel> modules, DateTimeOffset at)
     {
-        var lastTrip = LastTripAt(stats, at);
-        if (lastTrip is null)
+        var lastActivity = LastActivityAt(stats, at);
+        if (lastActivity is null)
         {
             return 1.0;
         }
 
-        double hours = Math.Max(0, (at - lastTrip.Value).TotalHours);
+        double hours = Math.Max(0, (at - lastActivity.Value).TotalHours);
         int step = Math.Min((int)(hours / FreshnessFullHours), FreshnessDecay.Length - 1);
         return Math.Max(FreshnessDecay[step], ComputeFreshnessFloor(modules));
     }
 
     /// <summary>
-    /// Weighted kilometres of the rolling week ending at <paramref name="at"/>, scaled by the
+    /// Weighted kilometres (and workouts) of the rolling week ending at <paramref name="at"/>, scaled by the
     /// same per-trip-type effort factors the coin economy uses.
     /// </summary>
     public static double ComputeWeightedWeeklyKm(ActivityStats stats, IReadOnlyList<CampModuleLevel> modules, DateTimeOffset at)
@@ -121,6 +121,9 @@ public static class CampEconomy
 
             km += trip.DistanceKm * TripTypeFactors.For(trip.Category, trip.Identifier);
         }
+
+        // Workouts have no distance, so they count as much as a run that earns the same coins.
+        km += stats.Workouts.Where(w => w.FinishedAt > since && w.FinishedAt <= at).Sum(WorkoutEconomy.ToWeightedKm);
 
         double bonus = 1 + MapKmBonusPerLevel * LevelOf(modules, CampCatalog.MapId);
         return km * bonus;
@@ -205,8 +208,8 @@ public static class CampEconomy
         return lastCollectedAt < earliest ? earliest : lastCollectedAt;
     }
 
-    /// <summary>Most recent trip at or before <paramref name="at"/> (null without any history).</summary>
-    private static DateTimeOffset? LastTripAt(ActivityStats stats, DateTimeOffset at)
+    /// <summary>Most recent trip or workout at or before <paramref name="at"/> (null without any history).</summary>
+    private static DateTimeOffset? LastActivityAt(ActivityStats stats, DateTimeOffset at)
     {
         DateTimeOffset? last = null;
         foreach (var trip in stats.Trips)
@@ -219,6 +222,14 @@ public static class CampEconomy
             if (last is null || trip.StartedAt > last)
             {
                 last = trip.StartedAt;
+            }
+        }
+
+        foreach (var workout in stats.Workouts)
+        {
+            if (workout.FinishedAt <= at && (last is null || workout.FinishedAt > last))
+            {
+                last = workout.FinishedAt;
             }
         }
 

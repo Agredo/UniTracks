@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UniTracks.Data.Repository;
+using UniTracks.Games.Shared.Economy;
+using UniTracks.Games.Shared.Persistence;
 using UniTracks.Models.Achievement;
 using UniTracks.Models.Trip;
 
@@ -27,24 +29,28 @@ public class GamificationService : IGamificationService
             .Where(TripQualification.IsQualifying)
             .ToList();
 
-        return Compute(trips);
+        return Compute(trips, await GetWorkoutsAsync());
     }
 
-    public Task<GamificationStats> ComputeAsync(IEnumerable<Trip> trips) =>
-        Task.FromResult(Compute(trips.ToList()));
+    public async Task<GamificationStats> ComputeAsync(IEnumerable<Trip> trips) =>
+        Compute(trips.ToList(), await GetWorkoutsAsync());
 
-    /// <summary>Pure in-memory computation over already-loaded trips — safe to run off the UI thread.</summary>
-    private static GamificationStats Compute(List<Trip> trips)
+    public async Task<IReadOnlyList<WorkoutActivity>> GetWorkoutsAsync() =>
+        WorkoutEconomy.Count(await repository.GetAllAsync<UniFitWorkout>());
+
+    /// <summary>Pure in-memory computation over already-loaded data — safe to run off the UI thread.</summary>
+    private static GamificationStats Compute(List<Trip> trips, IReadOnlyList<WorkoutActivity> workouts)
     {
         double totalDistanceKm = trips.Sum(t => t.Distance ?? 0) / 1000.0;
         int totalTrips = trips.Count;
 
-        int xp = (int)Math.Floor(totalDistanceKm) + totalTrips * 2;
+        int xp = (int)Math.Floor(totalDistanceKm) + totalTrips * 2 + WorkoutEconomy.ComputeXp(workouts);
         int level = xp / XpPerLevel + 1;
         double levelProgressFraction = (xp % XpPerLevel) / (double)XpPerLevel;
 
         var activeDays = trips
             .Select(t => t.StartTime.Date)
+            .Concat(workouts.Select(w => w.FinishedAt.LocalDateTime.Date))
             .Distinct()
             .OrderBy(d => d)
             .ToList();
@@ -80,6 +86,9 @@ public class GamificationService : IGamificationService
             LevelProgressFraction = levelProgressFraction,
             BestStreakDays = bestStreak,
             CurrentStreakDays = currentStreak,
+            WorkoutCount = workouts.Count,
+            WorkoutMinutes = workouts.Sum(w => w.Minutes),
+            WorkoutCoins = WorkoutEconomy.ComputeCoins(workouts),
             Achievements = achievements,
         };
     }

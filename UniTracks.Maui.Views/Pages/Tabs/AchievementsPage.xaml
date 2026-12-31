@@ -85,6 +85,17 @@
                     </HorizontalStackLayout>
                 </Border>
 
+                <!-- Workouts from UniFit -->
+                <Border IsVisible="{Binding HasWorkouts}" Style="{StaticResource CardBorder}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label FontSize="30" Text="💪" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Style="{StaticResource SectionHeader}" Text="AUS UNIFIT" />
+                            <Label Style="{StaticResource SubtitleLabel}" Text="{Binding WorkoutText}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
                 <!-- Achievements -->
                 <Label Style="{StaticResource SectionHeader}" Text="ERFOLGE" />
                 <Label

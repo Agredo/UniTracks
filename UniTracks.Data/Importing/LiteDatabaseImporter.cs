@@ -5,6 +5,7 @@ using System.Reflection;
 using UniTracks.Data.SQLite;
 using UniTracks.Games.BaseCamp.Persistence;
 using UniTracks.Games.CityBuilder.Persistence;
+using UniTracks.Games.Shared.Persistence;
 using UniTracks.Games.TowerDefense.Persistence;
 using UniTracks.Models.Comparison;
 using UniTracks.Models.Environment;
@@ -234,7 +235,8 @@ public static class LiteDatabaseImporter
             + AddAll<DefenseRecord>(source, target)
             + AddAll<DefenseRunProgress>(source, target)
             + AddAll<CampModule>(source, target)
-            + AddAll<CampLog>(source, target);
+            + AddAll<CampLog>(source, target)
+            + AddAll<UniFitWorkout>(source, target);
 
         target.SaveChanges();
 

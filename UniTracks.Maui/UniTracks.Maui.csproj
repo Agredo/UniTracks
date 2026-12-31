@@ -101,6 +101,7 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="$(MauiCommunityToolkitVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebugVersion)" />
 		<PackageReference Include="AgredoApplication.MVVM.Services.Maui" Version="$(AgredoMvvmServicesMauiVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.AppBridge" Version="$(AgredoAppBridgeVersion)" />
 	</ItemGroup>
 
 	<ItemGroup>

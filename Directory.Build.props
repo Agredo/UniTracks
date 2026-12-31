@@ -31,6 +31,7 @@
 		<SkiaSharpVersion>3.119.4</SkiaSharpVersion>
 		<AgredoMvvmServicesVersion>1.2.0</AgredoMvvmServicesVersion>
 		<AgredoMvvmServicesMauiVersion>1.3.0</AgredoMvvmServicesMauiVersion>
+		<AgredoAppBridgeVersion>0.1.0-preview.1</AgredoAppBridgeVersion>
 
 		<!-- Disable ReadyToRun precompilation to avoid Crossgen2/ILCompiler issues in Release -->
 		<PublishReadyToRun>false</PublishReadyToRun>

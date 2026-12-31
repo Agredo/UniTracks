@@ -44,7 +44,7 @@ public class CoinAccountService : ICoinAccountService
 
         return new CoinAccount
         {
-            Earned = CoinEconomy.ComputeEarned(stats.Trips, stats.Xp, stats.UnlockedAchievements),
+            Earned = CoinEconomy.ComputeEarned(stats),
             CitySpent = CityEngine.ComputeTotalSpent(placed, expansions),
             TowerDefenseSpent = DefenseEngine.ComputeTotalSpent(unlocks, energyPurchases),
             CampSpent = CampEngine.ComputeSpent(CampEngine.ToLevels(campModules)),

@@ -15,7 +15,7 @@ partial class SqliteDBContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261118235749_AddTripElevationGain";
+    public override string LastMigrationId => "20261231203029_AddUniFitWorkouts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -108,6 +108,23 @@ partial class SqliteDBContextModelSnapshot : ModelSnapshot
                 b.HasKey("ID");
 
                 b.ToTable("PlacedBuildings");
+            });
+
+        modelBuilder.Entity("UniTracks.Games.Shared.Persistence.UniFitWorkout", b =>
+            {
+                b.Property<Guid>("ID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("FinishedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Seconds")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("ID");
+
+                b.ToTable("UniFitWorkouts");
             });
 
         modelBuilder.Entity("UniTracks.Games.TowerDefense.Persistence.DefenseRecord", b =>

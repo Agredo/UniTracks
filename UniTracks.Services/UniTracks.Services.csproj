@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="AgredoApplication.MVVM.Services" Version="$(AgredoMvvmServicesVersion)" />
+    <PackageReference Include="AgredoApplication.AppBridge" Version="$(AgredoAppBridgeVersion)" />
   </ItemGroup>
 
   <ItemGroup>

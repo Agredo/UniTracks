@@ -30,7 +30,7 @@ public static class CityEngine
         var placedList = placed.ToList();
         var expansionList = expansions.ToList();
         int gridSize = CityExpansions.ResolveGridSize(expansionList.Select(e => e.GridSize));
-        int earned = CoinEconomy.ComputeEarned(stats.Trips, stats.Xp, stats.UnlockedAchievements);
+        int earned = CoinEconomy.ComputeEarned(stats);
         int spent = ComputeTotalSpent(placedList, expansionList) + coinsSpentInOtherGames;
 
         var tiles = new List<CityTile>(gridSize * gridSize);
