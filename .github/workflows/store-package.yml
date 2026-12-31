@@ -23,7 +23,11 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet workload install maui-windows
-      - run: dotnet test --project UniTracks.Tests/UniTracks.Tests.csproj
+      # Some tests expect German number formats, as on the machines the app is written for.
+      - shell: pwsh
+        run: |
+          Set-Culture de-DE
+          dotnet test --project UniTracks.Tests/UniTracks.Tests.csproj
       - shell: pwsh
         # Overriding MauiTargetFrameworks keeps the other platforms' workloads out of the job.
         run: ./scripts/build-release.ps1 -ExtraArguments '-p:MauiTargetFrameworks=net11.0-windows10.0.26100.0'
