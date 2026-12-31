@@ -15,6 +15,7 @@
 
 # Signierungs-Assets nur lokal (nicht ins Repo)
 *.keystore
+*.keystore.props
 *.pfx
 
 # API-Schlüssel (BugBear-Feedback) nur lokal (nicht ins Repo)

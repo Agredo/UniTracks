@@ -23,6 +23,13 @@
 		<DefaultLanguage>de-DE</DefaultLanguage>
 	</PropertyGroup>
 
+	<!-- Das Keystore-Passwort steht nie im Repository. Es kommt aus unitracks.keystore.props (liegt nur lokal
+	     neben dem Keystore, per .gitignore ausgeschlossen) oder aus UNITRACKS_KEYSTORE_PASSWORD. -->
+	<Import Project="unitracks.keystore.props" Condition="Exists('unitracks.keystore.props')" />
+	<PropertyGroup Condition="'$(UniTracksKeystorePassword)' == ''">
+		<UniTracksKeystorePassword>$(UNITRACKS_KEYSTORE_PASSWORD)</UniTracksKeystorePassword>
+	</PropertyGroup>
+
 	<!-- Android: signiertes Release-APK (Keystore analog nexile.keystore/finanzio.keystore,
 	     liegt nur lokal im Projektordner und ist per .gitignore ausgeschlossen) -->
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
@@ -30,8 +37,8 @@
 		<AndroidKeyStore>True</AndroidKeyStore>
 		<AndroidSigningKeyStore>unitracks.keystore</AndroidSigningKeyStore>
 		<AndroidSigningKeyAlias>unitracks</AndroidSigningKeyAlias>
-		<AndroidSigningStorePass>Agredo10Castillo</AndroidSigningStorePass>
-		<AndroidSigningKeyPass>Agredo10Castillo</AndroidSigningKeyPass>
+		<AndroidSigningStorePass>$(UniTracksKeystorePassword)</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>$(UniTracksKeystorePassword)</AndroidSigningKeyPass>
 	</PropertyGroup>
 
 	<!-- Windows: Dev-Loop unverpackt, MSIX ueber Publish-Profile (Properties/PublishProfiles) oder als
@@ -157,6 +164,11 @@
 	<Target Name="CheckLiveActivityArtifacts" BeforeTargets="BeforeBuild" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
 		<Error Condition="!Exists('Platforms/iOS/LiveActivityBridge.xcframework') Or !Exists('Platforms/iOS/PlugIns/UniTracksWidget.appex')"
 		       Text="Die native Live-Activity fehlt (Platforms/iOS/LiveActivityBridge.xcframework bzw. PlugIns/UniTracksWidget.appex). Bitte zuerst 'scripts/build-liveactivity.sh' ausfuehren." />
+	</Target>
+
+	<!-- Ohne Passwort scheitert die Signierung sonst erst am Ende mit einer unklaren Meldung. -->
+	<Target Name="CheckKeystorePassword" BeforeTargets="BeforeBuild" Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU' And '$(UniTracksKeystorePassword)' == ''">
+		<Error Text="Das Keystore-Passwort fehlt. Bitte UniTracks.Maui/unitracks.keystore.props anlegen oder UNITRACKS_KEYSTORE_PASSWORD setzen, siehe PACKAGING.md." />
 	</Target>
 
 </Project>
