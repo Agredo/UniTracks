@@ -5,7 +5,6 @@ using AgredoApplication.Tutorial;
 using AgredoApplication.WhatsNew;
 using UniTracks.Models.Trip;
 using UniTracks.Models.User;
-using UniTracks.Tests.TestSupport;
 using UniTracks.Tests.ViewModels.Fakes;
 using UniTracks.ViewModels.Guidance;
 
