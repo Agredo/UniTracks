@@ -5,7 +5,6 @@ foreach ($msix in Get-ChildItem bundle -Filter *.msix) {
     $dir = "$PWD\x-$($msix.BaseName -replace '.*_','')"
     [IO.Compression.ZipFile]::ExtractToDirectory($msix.FullName, $dir)
     "=== $($msix.Name) $($msix.Length)"
-    Get-Content "$dir\AppxManifest.xml" -Raw
     foreach ($n in 'UniTracks.Maui.exe', 'coreclr.dll', 'UniTracks.Maui.dll', 'e_sqlite3.dll', 'libSkiaSharp.dll') {
         $f = Get-ChildItem $dir -Recurse -Filter $n | Select-Object -First 1
         if (-not $f) { "MISSING $n"; continue }
@@ -14,7 +13,9 @@ foreach ($msix in Get-ChildItem bundle -Filter *.msix) {
     "ML: " + ((Get-ChildItem $dir -Recurse -Include onnxruntime.dll, DirectML.dll).Name -join ',')
 }
 reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
-Get-ChildItem out -Recurse -Filter *.msix | Where-Object FullName -match 'Dependencies\\x64' | ForEach-Object { "dep $($_.Name)"; Add-AppxPackage $_.FullName }
+$runtime = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk.runtime" -Recurse -Filter 'Microsoft.WindowsAppRuntime.2.msix' | Where-Object FullName -match 'x64'
+"runtime: $($runtime.FullName)"
+$runtime | Select-Object -Last 1 | ForEach-Object { Add-AppxPackage $_.FullName }
 $x64 = Get-ChildItem -Directory -Filter 'x-x64' | Select-Object -First 1
 Add-AppxPackage -Register "$($x64.FullName)\AppxManifest.xml"
 Get-AppxPackage *UniTracks* | Format-List PackageFullName, Status
