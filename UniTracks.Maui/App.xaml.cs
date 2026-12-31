@@ -56,6 +56,7 @@ namespace UniTracks.Maui
             // still safe and intentional: seeding is a single small query, and doing it before the
             // shell is created keeps the first page from rendering an empty catalog.
             databaseInitializer.EnsureSeededAsync().GetAwaiter().GetResult();
+            Task.Run(StorePictures.SeedAsync).GetAwaiter().GetResult();
 
             // Everything that is not needed to draw the first page now waits for it. Until recently
             // the distance recalculation and the fingerprint indexing started right here, and the
@@ -223,6 +224,11 @@ namespace UniTracks.Maui
             window.Stopped += async (_, _) => await sync.PauseAsync();
             window.Resumed += async (_, _) => await sync.ResumeAsync();
 
+            window.Width = double.Parse(Environment.GetEnvironmentVariable("UNITRACKS_WIDTH") ?? "1200");
+            window.Height = 900;
+            window.X = 100;
+            window.Y = 60;
+            window.Created += (_, _) => window.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(6), async () => await StorePictures.OpenAsync());
             return window;
         }
     }

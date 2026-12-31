@@ -46,6 +46,7 @@
 	     Zertifikat: Publisher-CN aus dem Partner Center (Thumbprint wie Finanzio/Nexile). -->
 	<PropertyGroup>
 		<WindowsPackageType>None</WindowsPackageType>
+		<WindowsAppSDKSelfContained Condition="'$(BundleWindowsRuntime)' == 'true'">true</WindowsAppSDKSelfContained>
 		<GenerateAppxPackageOnBuild>False</GenerateAppxPackageOnBuild>
 		<AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
 		<PackageCertificateThumbprint>727E15C7BE0E2740F464383F1D81FE6314C1F357</PackageCertificateThumbprint>
