@@ -53,8 +53,7 @@ Zeichne Läufe, Touren und Spaziergänge auf, sieh deine Strecke auf der Karte u
 - Kilometerzeiten, Höhenprofil und Bestzeiten
 - Erfolge, Level und Serien
 - Drei Spiele, die deine Bewegung belohnen
-- Trips mit deinen anderen Geräten abgleichen, direkt im WLAN
-- Datenbank sichern und wieder einlesen
+- Trips im WLAN abgleichen, Datenbank als Datei sichern
 - Kein Konto, keine Werbung, kein Tracking
 
 ### Suchbegriffe
@@ -102,8 +101,7 @@ Record runs, tours and walks, see your route on the map and compare yourself wit
 - Kilometer splits, elevation profile and best times
 - Achievements, levels and streaks
 - Three games that reward your activity
-- Sync trips with your other devices, directly over Wi-Fi
-- Save your database and import it again
+- Sync trips over Wi-Fi, save your database as a file
 - No account, no ads, no tracking
 
 ### Suchbegriffe
