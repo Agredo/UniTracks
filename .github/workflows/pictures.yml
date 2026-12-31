@@ -12,6 +12,6 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet workload install maui-windows
-      - run: dotnet build UniTracks.Maui/UniTracks.Maui.csproj -p:MauiTargetFrameworks=net11.0-windows10.0.26100.0 -p:WindowsAppSDKSelfContained=true
+      - run: dotnet build UniTracks.Maui/UniTracks.Maui.csproj -p:MauiTargetFrameworks=net11.0-windows10.0.26100.0 -p:BundleWindowsRuntime=true
       - shell: pwsh
         run: ./.github/pictures.ps1
