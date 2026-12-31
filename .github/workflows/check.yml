@@ -1,0 +1,20 @@
+name: Store package check
+on: push
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet workload install maui-windows
+      - shell: pwsh
+        run: |
+          dotnet build UniTracks.Maui/UniTracks.Maui.csproj -f net11.0-windows10.0.26100.0 -c Release -p:UniTracksMsix=true -p:MauiTargetFrameworks=net11.0-windows10.0.26100.0 -p:AppxPackageSigningEnabled=false -p:Platform=arm64 "-p:AppxBundlePlatforms=x64|arm64" -p:AppxPackageDir=$PWD\out\ | Select-Object -Last 8
+          Get-ChildItem out -Recurse -File | ForEach-Object { "$($_.FullName) $($_.Length)" }
+      - shell: pwsh
+        run: ./.github/check.ps1
