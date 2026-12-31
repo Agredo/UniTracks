@@ -24,9 +24,18 @@ Alles ist vorbereitet, um Installationspakete zu bauen. Vorbild sind die Apps
 
 ## Android APK
 
-- Signiert mit `UniTracks.Maui/unitracks.keystore` (Alias `unitracks`,
-  Passwort wie die Nexile-/Finanzio-Keystores). **Der Keystore liegt nur lokal
+- Signiert mit `UniTracks.Maui/unitracks.keystore` (Alias `unitracks`). **Der Keystore liegt nur lokal
   und ist per `.gitignore` ausgeschlossen – unbedingt separat sichern!**
+- Das Passwort steht nicht im Repository. Es kommt aus der lokalen Datei
+  `UniTracks.Maui/unitracks.keystore.props` (per `.gitignore` ausgeschlossen) oder aus der
+  Umgebungsvariable `UNITRACKS_KEYSTORE_PASSWORD`:
+  ```xml
+  <Project>
+    <PropertyGroup>
+      <UniTracksKeystorePassword>…</UniTracksKeystorePassword>
+    </PropertyGroup>
+  </Project>
+  ```
 - Signierung ist in `UniTracks.Maui.csproj` unter `Release|net11.0-android` konfiguriert.
 - Bauen:
   ```bat
