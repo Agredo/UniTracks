@@ -76,10 +76,30 @@ public partial class AchievementsPageViewModel : ObservableObject
             ? string.Empty
             : string.Create(GermanCulture, $"{stats.WorkoutCount:N0} {(stats.WorkoutCount == 1 ? "Training" : "Trainings")} · {stats.WorkoutMinutes:N0} Minuten · {stats.WorkoutCoins:N0} 🪙");
 
-        Achievements.Clear();
-        foreach (var achievement in stats.Achievements)
+        ShowAchievements(stats.Achievements);
+    }
+
+    /// <summary>
+    /// Only touches what has changed. Clearing the list first would throw the page out of its scroll
+    /// position each time it refreshes.
+    /// </summary>
+    private void ShowAchievements(IReadOnlyList<Achievement> achievements)
+    {
+        for (int i = 0; i < achievements.Count; i++)
         {
-            Achievements.Add(achievement);
+            if (i == Achievements.Count)
+            {
+                Achievements.Add(achievements[i]);
+            }
+            else if (Achievements[i] != achievements[i])
+            {
+                Achievements[i] = achievements[i];
+            }
+        }
+
+        while (Achievements.Count > achievements.Count)
+        {
+            Achievements.RemoveAt(Achievements.Count - 1);
         }
     }
 
