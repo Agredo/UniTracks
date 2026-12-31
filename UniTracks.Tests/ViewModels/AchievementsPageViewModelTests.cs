@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using UniTracks.Games.Shared.Persistence;
 using UniTracks.Models.Achievement;
 using UniTracks.Models.Trip;
@@ -17,25 +16,27 @@ public class AchievementsPageViewModelTests
     public AchievementsPageViewModelTests() => viewModel = new AchievementsPageViewModel(gamification, importer);
 
     [Fact]
-    public async Task Refresh_OnlyReplacesWhatHasChanged()
+    public async Task Refresh_KeepsTheEntriesAndTheScrollPosition()
     {
-        gamification.Stats = new GamificationStats { Achievements = [Create("first"), Create("ten"), Create("streak")] };
+        gamification.Stats = new GamificationStats { Achievements = [Create("first"), Create("streak")] };
         await viewModel.RefreshCommand.ExecuteAsync(null);
-        var changes = new List<NotifyCollectionChangedAction>();
-        viewModel.Achievements.CollectionChanged += (_, e) => changes.Add(e.Action);
+        viewModel.Achievements.CollectionChanged += (_, _) => Assert.Fail("Windows scrolls to an entry that was exchanged.");
 
-        gamification.Stats = new GamificationStats { Achievements = [Create("first"), Create("ten"), Create("streak")] };
+        gamification.Stats = new GamificationStats { Achievements = [Create("first"), Create("streak", progress: 1)] };
         await viewModel.RefreshCommand.ExecuteAsync(null);
-        Assert.Empty(changes);
 
-        gamification.Stats = new GamificationStats { Achievements = [Create("first"), Create("ten"), Create("streak", progress: 1)] };
-        await viewModel.RefreshCommand.ExecuteAsync(null);
-        Assert.Equal([NotifyCollectionChangedAction.Replace], changes);
-        Assert.Equal(gamification.Stats.Achievements, viewModel.Achievements);
+        Assert.Equal(gamification.Stats.Achievements, viewModel.Achievements.Select(item => item.Achievement));
+    }
 
-        gamification.Stats = new GamificationStats { Achievements = [Create("ten")] };
-        await viewModel.RefreshCommand.ExecuteAsync(null);
-        Assert.Equal(gamification.Stats.Achievements, viewModel.Achievements);
+    [Fact]
+    public async Task Refresh_FollowsALongerAndAShorterList()
+    {
+        foreach (var ids in new[] { new[] { "a" }, ["a", "b", "c"], ["b"] })
+        {
+            gamification.Stats = new GamificationStats { Achievements = [.. ids.Select(id => Create(id))] };
+            await viewModel.RefreshCommand.ExecuteAsync(null);
+            Assert.Equal(ids, viewModel.Achievements.Select(item => item.Achievement.Id));
+        }
     }
 
     [Fact]

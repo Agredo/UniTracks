@@ -3,7 +3,6 @@
     x:Class="UniTracks.Maui.Views.Pages.Tabs.AchievementsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:achievements="clr-namespace:UniTracks.Models.Achievement;assembly=UniTracks.Models"
     xmlns:viewModels="clr-namespace:UniTracks.ViewModels.Pages.Tabs;assembly=UniTracks.ViewModels"
     Title="Erfolge"
     x:DataType="viewModels:AchievementsPageViewModel">
@@ -106,7 +105,7 @@
         </CollectionView.Header>
 
         <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="achievements:Achievement">
+            <DataTemplate x:DataType="viewModels:AchievementItem">
                 <Border Padding="16" Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="10">
                         <Border
@@ -120,18 +119,18 @@
                             <Label
                                 FontSize="24"
                                 HorizontalOptions="Center"
-                                Text="{Binding Icon}"
+                                Text="{Binding Achievement.Icon}"
                                 VerticalOptions="Center" />
                             <Border.Triggers>
                                 <DataTrigger
-                                    Binding="{Binding IsUnlocked}"
+                                    Binding="{Binding Achievement.IsUnlocked}"
                                     TargetType="Border"
                                     Value="True">
                                     <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
                                     <Setter Property="Stroke" Value="{StaticResource AccentDim}" />
                                 </DataTrigger>
                                 <DataTrigger
-                                    Binding="{Binding IsUnlocked}"
+                                    Binding="{Binding Achievement.IsUnlocked}"
                                     TargetType="Border"
                                     Value="False">
                                     <Setter Property="BackgroundColor" Value="{StaticResource CardAlt}" />
@@ -143,22 +142,22 @@
                             FontSize="15"
                             HorizontalTextAlignment="Center"
                             Style="{StaticResource TitleLabel}"
-                            Text="{Binding Title}" />
+                            Text="{Binding Achievement.Title}" />
                         <Label
                             FontSize="11"
                             HorizontalTextAlignment="Center"
                             LineBreakMode="WordWrap"
                             Style="{StaticResource SubtitleLabel}"
-                            Text="{Binding Description}" />
+                            Text="{Binding Achievement.Description}" />
                         <ProgressBar
                             HeightRequest="6"
-                            Progress="{Binding ProgressFraction}"
+                            Progress="{Binding Achievement.ProgressFraction}"
                             ProgressColor="{StaticResource Accent}" />
                         <Label
                             FontSize="10"
                             HorizontalTextAlignment="Center"
                             Style="{StaticResource StatLabel}"
-                            Text="{Binding ProgressText}" />
+                            Text="{Binding Achievement.ProgressText}" />
                     </VerticalStackLayout>
                 </Border>
             </DataTemplate>

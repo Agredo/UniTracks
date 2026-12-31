@@ -57,7 +57,7 @@ public partial class AchievementsPageViewModel : ObservableObject
 
     public bool HasWorkouts => WorkoutText.Length > 0;
 
-    public ObservableCollection<Achievement> Achievements { get; } = new();
+    public ObservableCollection<AchievementItem> Achievements { get; } = new();
 
     private async Task LoadAsync()
     {
@@ -80,20 +80,20 @@ public partial class AchievementsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Only touches what has changed. Clearing the list first would throw the page out of its scroll
-    /// position each time it refreshes.
+    /// The entries stay and only get new values. Exchanging one makes Windows scroll to it, and the
+    /// page refreshes each time it appears.
     /// </summary>
     private void ShowAchievements(IReadOnlyList<Achievement> achievements)
     {
         for (int i = 0; i < achievements.Count; i++)
         {
-            if (i == Achievements.Count)
+            if (i < Achievements.Count)
             {
-                Achievements.Add(achievements[i]);
+                Achievements[i].Achievement = achievements[i];
             }
-            else if (Achievements[i] != achievements[i])
+            else
             {
-                Achievements[i] = achievements[i];
+                Achievements.Add(new AchievementItem(achievements[i]));
             }
         }
 
