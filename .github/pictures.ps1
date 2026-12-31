@@ -59,18 +59,13 @@ Click 'Weiter'; Shot 'name'
 Click 'Dein Name' 1; [Windows.Forms.SendKeys]::SendWait('Mia'); Start-Sleep 1
 Click 'Weiter'; Click 'Wandern'; Shot 'sport'
 Click 'Weiter'; Shot 'location'
-Click 'Standort erlauben' 5; Shot 'location-asked'
 Click 'Weiter'; Shot 'ready'
 Click "Los geht$([char]0x2019)s" 5; Shot 'tour1'
 foreach ($i in 2..5) { Click 'Weiter' 4; Shot "tour$i" }
 Click 'Fertig' 3; Shot 'first-steps'
 Click 'Einen Trip aufzeichnen' 4; Shot 'record'
 Close
-Open 'whatsnew' $true '1200' 45; Shot 'whatsnew'; Click 'Alles klar' 3; Shot 'trips'; Close
-Open 'city' $true '460' 30; Shot 'city1'; Click 'Weiter' 3; Shot 'city2'; Click 'Weiter' 3; Shot 'city3'; Close
-Open 'defense' $true '1200' 30; Shot 'defense0'; Click 'Waldwiese' 4; Shot 'defense1'; Click 'Weiter' 3; Click 'Weiter' 3; Shot 'defense3'; Close
-Open 'camp' $true '460' 30; Shot 'camp1'; Click 'Weiter' 3; Click 'Weiter' 3; Shot 'camp3'; Close
-Open 'overview' $true '1200' 30; Shot 'overview'; Close
-Open 'compare' $true '1200' 30; Shot 'compare'; Close
-Open 'settings' $true '460' 30; Shot 'settings'; Click 'Geräte abgleichen' 5; Shot 'sync'; Close
+Open 'user' $false '460' 30; Shot 'user'; Close
+Open 'sync' $true '460' 40; Shot 'sync'; Close
+Open 'trips' $true '460' 30; Shot 'trips'; Close
 Get-ChildItem "$env:LOCALAPPDATA" -Recurse -Filter '*crash*' -ErrorAction Ignore | Where-Object FullName -match UniTracks | ForEach-Object { Get-Content $_ }
