@@ -1,0 +1,31 @@
+name: Check
+on: push
+permissions: { contents: read }
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - shell: pwsh
+        run: |
+          Set-Culture de-DE
+          dotnet test --project UniTracks.Tests/UniTracks.Tests.csproj
+  maui:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, workload: maui-windows, framework: net11.0-windows10.0.26100.0, more: "" }
+          - { os: ubuntu-latest, workload: maui-android, framework: net11.0-android, more: "-t:Compile" }
+          - { os: macos-latest, workload: maui-ios, framework: net11.0-ios, more: "-t:Compile" }
+          - { os: macos-latest, workload: maui-maccatalyst, framework: net11.0-maccatalyst, more: "-t:Compile" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet workload install ${{ matrix.workload }}
+      - run: dotnet build UniTracks.Maui/UniTracks.Maui.csproj ${{ matrix.more }} -f ${{ matrix.framework }} -p:MauiTargetFrameworks=${{ matrix.framework }} -p:ValidateXcodeVersion=false
