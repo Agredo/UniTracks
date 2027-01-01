@@ -5,6 +5,10 @@ Cross-Plattform Sport-Tracking-App mit **.NET 11** und **.NET MAUI** — Fokus a
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20MacCatalyst%20%7C%20Windows-4DE790)
 ![.NET](https://img.shields.io/badge/.NET-11-2B0B98)
 
+## Download
+
+- **Android:** das signierte APK steht in den [GitHub Releases](https://github.com/Agredo/UniTracks/releases/latest), ab Android 7.0.
+
 ## Features
 
 - 📍 **GPS-Tracking** — Trips aufzeichnen mit Live-Standortdaten (Geschwindigkeit, Höhe, Genauigkeit)
@@ -158,6 +162,8 @@ dotnet build UniTracks.Maui/UniTracks.Maui.csproj -f net11.0-ios -t:Run
 ```
 
 > ⚠️ Klassenbibliotheken sind `net11.0`-only — das `-f`-Flag nur auf dem App-Head (`UniTracks.Maui`) verwenden, nicht auf der Solution.
+
+Für ein signiertes Android-APK den Keystore nach `UniTracks.Maui/unitracks.keystore` legen (Alias `unitracks`) und `pwsh -File scripts/build-android.ps1` mit gesetztem `UNITRACKS_KEYSTORE_PASSWORD` ausführen (oder lokal `UniTracks.Maui/unitracks.keystore.props` anlegen). Das Skript schreibt `dist/UniTracks-<version>-android.apk`. Auf GitHub baut `.github/workflows/android-release.yml` dasselbe APK, wenn ein Tag wie `v0.6.2` gepusht oder der Workflow von Hand gestartet wird; der Keystore kommt aus den Repository-Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`.
 
 ### iOS Live Activity (Sperrbildschirm)
 

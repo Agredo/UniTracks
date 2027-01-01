@@ -1,0 +1,75 @@
+name: Android release
+
+# Builds the signed Android APK and attaches it to a GitHub Release.
+# Push a tag such as v0.6.2, or start this workflow by hand.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet workload install maui-android
+      - name: Restore the signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Die Secrets ANDROID_KEYSTORE_BASE64 und ANDROID_KEYSTORE_PASSWORD müssen gesetzt sein."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > UniTracks.Maui/unitracks.keystore
+          chmod 600 UniTracks.Maui/unitracks.keystore
+      - name: Build the signed APK
+        env:
+          UNITRACKS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "${JAVA_HOME:-}" ]; then
+            export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          fi
+          pwsh -File scripts/build-android.ps1
+      - name: Check the signature
+        run: |
+          APK=$(ls dist/UniTracks-*-android.apk | head -n1)
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort | tail -n1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -o '<ApplicationDisplayVersion>[^<]*' UniTracks.Maui/UniTracks.Maui.csproj | cut -d'>' -f2)
+          APK="dist/UniTracks-${VERSION}-android.apk"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v${VERSION}"
+          fi
+          NOTES="Signed Android release of UniTracks ${VERSION}.
+
+          **Install:** download \`UniTracks-${VERSION}-android.apk\` to your Android phone (Android 7.0 or newer) and open it. You may have to allow installation from this source.
+
+          **Deutsch:** Signierte Android-Version von UniTracks ${VERSION}. Lade \`UniTracks-${VERSION}-android.apk\` herunter und öffne sie auf dem Android-Gerät (Android 7.0 oder neuer). Eventuell musst du die Installation aus dieser Quelle erlauben.
+
+          Later releases install over this one without losing data."
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "UniTracks ${VERSION}" --notes "$NOTES"
+          fi

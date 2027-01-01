@@ -46,6 +46,8 @@ Name, Publisher und `PublisherDisplayName` (`Agredo Application`) stimmen mit de
   dotnet publish UniTracks.Maui\UniTracks.Maui.csproj -f net11.0-android -c Release -p:AndroidPackageFormat=apk
   ```
 - Ergebnis: `dist\UniTracks-<Version>-android.apk`
+- Auf macOS/Linux/Windows baut `pwsh -File scripts/build-android.ps1` dasselbe APK (mit gesetztem `UNITRACKS_KEYSTORE_PASSWORD` oder lokalem `unitracks.keystore.props`).
+- Auf GitHub baut der Workflow **Android release** (`.github/workflows/android-release.yml`) das signierte APK für einen Tag wie `v0.6.2` (oder per *Run workflow*) und hängt es an das GitHub Release. Der Keystore kommt aus den Repository-Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`.
 
 ## Windows MSIX
 
