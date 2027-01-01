@@ -86,6 +86,8 @@
 	<!-- iOS: Die Live-Activity-Bruecke wird per Zeiger angesprochen (Rueckruf aus Swift nach C#). -->
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<!-- Workouts from UniFit are shared on the same iPhone or iPad through this App Group. -->
+		<CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
 	</PropertyGroup>
 
 	<!-- iOS: Release-Signierung fuer IPA (Build nur auf einem Mac moeglich). Distribution-
