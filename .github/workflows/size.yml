@@ -1,0 +1,32 @@
+name: Size
+on: push
+permissions: { contents: read }
+jobs:
+  size:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: base, verb: build, args: "" }
+          - { name: trim-build, verb: build, args: "-p:PublishTrimmed=true -p:TrimMode=partial" }
+          - { name: trim-publish, verb: publish, args: "-p:PublishTrimmed=true -p:TrimMode=partial -p:PublishReadyToRun=false" }
+          - { name: trim-r2r-publish, verb: publish, args: "-p:PublishTrimmed=true -p:TrimMode=partial -p:PublishReadyToRun=true" }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet workload install maui-windows
+      - shell: pwsh
+        run: |
+          dotnet ${{ matrix.verb }} UniTracks.Maui/UniTracks.Maui.csproj -f net11.0-windows10.0.26100.0 -c Release -p:MauiTargetFrameworks=net11.0-windows10.0.26100.0 -p:UniTracksMsix=true -p:Platform=x64 -p:AppxBundle=Never -p:AppxPackageSigningEnabled=false "-p:AppxPackageDir=$env:TEMP\out\" ${{ matrix.args }} > build.log
+          "EXIT $LASTEXITCODE"
+          Select-String build.log -Pattern 'IL\d{4}|error' | ForEach-Object { $_.Line.Trim() -replace '\[.*','' } | Group-Object { if ($_ -match '(IL\d{4})') { $matches[1] } else { $_ } } | ForEach-Object { "$($_.Count) $($_.Name)" } | Select-Object -First 25
+          Add-Type -A System.IO.Compression.FileSystem
+          Get-ChildItem $env:TEMP\out -Recurse -File | Where-Object Extension -in '.msix','.msixupload' | ForEach-Object { "FILE {0} {1:n1} MB" -f $_.Name, ($_.Length/1MB) }
+          $m = Get-ChildItem $env:TEMP\out -Recurse -Filter 'UniTracks*.msix' | Select-Object -First 1
+          $z = [IO.Compression.ZipFile]::OpenRead($m.FullName)
+          "TOTAL files $($z.Entries.Count) compressed {0:n1} raw {1:n1}" -f (($z.Entries | Measure-Object CompressedLength -Sum).Sum/1MB), (($z.Entries | Measure-Object Length -Sum).Sum/1MB)
+          $z.Entries | Sort-Object CompressedLength -Descending | Select-Object -First 90 | ForEach-Object { "ENT {0,7:n2} {1,7:n2} {2}" -f ($_.CompressedLength/1MB), ($_.Length/1MB), $_.FullName }
