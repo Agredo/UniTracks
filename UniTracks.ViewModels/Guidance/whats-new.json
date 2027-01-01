@@ -1,6 +1,22 @@
 {
   "releases": [
     {
+      "version": "0.6.1",
+      "date": "2027-01-01",
+      "title": "Training zählt mit",
+      "changes": [
+        {
+          "kind": "feature",
+          "title": "Punkte für Trainings aus UniFit",
+          "text": "Nutzt du unsere App UniFit auf demselben Gerät, bringen dir deine Trainings hier Münzen und XP und halten deine Serie am Leben. Schalte dafür in UniFit in den Einstellungen »Punkte für UniTracks« ein. Übertragen werden nur Datum und Dauer, und alles bleibt auf deinem Gerät."
+        },
+        {
+          "kind": "improvement",
+          "text": "Die Erfolge bleiben beim Aktualisieren an der Stelle, an der du gerade liest."
+        }
+      ]
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-31",
       "title": "Trips auf allen Geräten",

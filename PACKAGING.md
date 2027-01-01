@@ -114,7 +114,7 @@ Zielarchitektur kompilieren.
 
 - Android/iOS: `ApplicationDisplayVersion` / `ApplicationVersion` in der csproj.
 - Windows: `Version` im `Package.appxmanifest` und in `app.manifest`, immer `<ApplicationDisplayVersion>.0`
-  (aktuell `0.6.0.0`). `scripts\build-release.ps1` bricht ab, wenn das nicht passt. Die vierte Stelle gehört dem Store.
+  (aktuell `0.6.1.0`). `scripts\build-release.ps1` bricht ab, wenn das nicht passt. Die vierte Stelle gehört dem Store.
 - Der Store nimmt jede Paketversion nur einmal an, vor jedem neuen Upload also anheben.
 - Früher stand im Manifest `1.0.0.2`. Wer so ein Paket direkt installiert hat, muss es vor der Store-Version
   deinstallieren, weil Windows sonst einen Rückschritt der Version ablehnt. Dabei gehen die Daten der App verloren,

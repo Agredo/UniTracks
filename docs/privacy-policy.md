@@ -1,6 +1,6 @@
 # UniTracks Privacy Policy
 
-Last updated: December 31, 2026
+Last updated: January 1, 2027
 
 Responsible: Agredo Application, info@agredoapplication.com, https://www.agredoapplication.com/
 
@@ -44,7 +44,7 @@ If you have questions about privacy or your rights, for example access, correcti
 
 # Datenschutzerklärung für UniTracks
 
-Stand: 31. Dezember 2026
+Stand: 1. Januar 2027
 
 Verantwortlich: Agredo Application, info@agredoapplication.com, https://www.agredoapplication.com/
 
