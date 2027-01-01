@@ -31,7 +31,7 @@
 		<SkiaSharpVersion>3.119.4</SkiaSharpVersion>
 		<AgredoMvvmServicesVersion>1.2.0</AgredoMvvmServicesVersion>
 		<AgredoMvvmServicesMauiVersion>1.3.0</AgredoMvvmServicesMauiVersion>
-		<AgredoAppBridgeVersion>0.1.0-preview.1</AgredoAppBridgeVersion>
+		<AgredoAppBridgeVersion>0.1.0</AgredoAppBridgeVersion>
 		<AgredoNearbyVersion>0.1.0</AgredoNearbyVersion>
 		<AgredoOnboardingVersion>0.1.2</AgredoOnboardingVersion>
 		<AgredoTutorialVersion>0.1.2</AgredoTutorialVersion>
