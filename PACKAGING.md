@@ -47,7 +47,7 @@ Name, Publisher und `PublisherDisplayName` (`Agredo Application`) stimmen mit de
   ```
 - Ergebnis: `dist\UniTracks-<Version>-android.apk`
 - Auf macOS/Linux/Windows baut `pwsh -File scripts/build-android.ps1` dasselbe APK (mit gesetztem `UNITRACKS_KEYSTORE_PASSWORD` oder lokalem `unitracks.keystore.props`).
-- Auf GitHub baut der Workflow **Android release** (`.github/workflows/android-release.yml`) das signierte APK für einen Tag wie `v0.6.3` (oder per *Run workflow*) und hängt es an das GitHub Release. Der Keystore kommt aus den Repository-Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`.
+- Auf GitHub baut der Workflow **Release** (`.github/workflows/android-release.yml`) das signierte APK für einen Tag wie `v0.6.3` (oder per *Run workflow*) und hängt es an das GitHub Release. Der Keystore kommt aus den Repository-Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`.
 
 ## Windows MSIX
 
@@ -81,7 +81,11 @@ pwsh -File scripts\build-release.ps1
 - Nur `-p:Platform` setzen, nie zusätzlich `-p:PlatformTarget` oder `-p:RuntimeIdentifier`. Der Architektur-Check in
   `Directory.Build.targets` (`UNITRACKS0001`) bricht sonst ab.
 - Fehlt das Zertifikat, baut das Skript unsigniert. Für den Store reicht das, weil Microsoft neu signiert.
-- Auf GitHub baut der Workflow **Store package** dasselbe Bundle und legt es als Artefakt `UniTracks-Store` ab.
+- Auf GitHub baut der Workflow **Release** (`.github/workflows/android-release.yml`) dasselbe signierte Bundle
+  und lädt `.msixbundle`, `.msixupload` und `.cer` an das GitHub Release. Das Zertifikat kommt aus den
+  Repository-Secrets `WINDOWS_CERTIFICATE_BASE64` (PFX als Base64) und `WINDOWS_CERTIFICATE_PASSWORD`.
+- Der Workflow **Store package** baut weiterhin ein unsigniertes Bundle und legt es als Artefakt
+  `UniTracks-Store` ab.
 - Texte und Datenschutz für den Store: [docs/store-listing.md](docs/store-listing.md) und
   [docs/privacy-policy.md](docs/privacy-policy.md).
 - Die Berechtigung `location` im `Package.appxmanifest` ist Pflicht: Ohne sie lehnt MAUI die Standortabfrage im

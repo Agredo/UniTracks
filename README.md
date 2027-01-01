@@ -163,7 +163,7 @@ dotnet build UniTracks.Maui/UniTracks.Maui.csproj -f net11.0-ios -t:Run
 
 > ⚠️ Klassenbibliotheken sind `net11.0`-only — das `-f`-Flag nur auf dem App-Head (`UniTracks.Maui`) verwenden, nicht auf der Solution.
 
-Für ein signiertes Android-APK den Keystore nach `UniTracks.Maui/unitracks.keystore` legen (Alias `unitracks`) und `pwsh -File scripts/build-android.ps1` mit gesetztem `UNITRACKS_KEYSTORE_PASSWORD` ausführen (oder lokal `UniTracks.Maui/unitracks.keystore.props` anlegen). Das Skript schreibt `dist/UniTracks-<version>-android.apk`. Auf GitHub baut `.github/workflows/android-release.yml` dasselbe APK, wenn ein Tag wie `v0.6.2` gepusht oder der Workflow von Hand gestartet wird; der Keystore kommt aus den Repository-Secrets `ANDROID_KEYSTORE_BASE64` und `ANDROID_KEYSTORE_PASSWORD`.
+Für ein signiertes Android-APK den Keystore nach `UniTracks.Maui/unitracks.keystore` legen (Alias `unitracks`) und `pwsh -File scripts/build-android.ps1` mit gesetztem `UNITRACKS_KEYSTORE_PASSWORD` ausführen (oder lokal `UniTracks.Maui/unitracks.keystore.props` anlegen). Das Skript schreibt `dist/UniTracks-<version>-android.apk`. Auf GitHub baut `.github/workflows/android-release.yml` (Workflow **Release**) dasselbe APK sowie das signierte Windows-MSIX-Bundle, wenn ein Tag wie `v0.6.3` gepusht oder der Workflow von Hand gestartet wird; die Secrets heißen `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `WINDOWS_CERTIFICATE_BASE64` und `WINDOWS_CERTIFICATE_PASSWORD`.
 
 ### iOS Live Activity (Sperrbildschirm)
 

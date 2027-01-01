@@ -1,7 +1,7 @@
-name: Android release
+name: Release
 
-# Builds the signed Android APK and attaches it to a GitHub Release.
-# Push a tag such as v0.6.2, or start this workflow by hand.
+# Builds the signed Android APK and the signed Windows MSIX bundle and attaches them to a GitHub Release.
+# Push a tag such as v0.6.3, or start this workflow by hand.
 on:
   push:
     tags:
@@ -16,7 +16,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  release:
+  android:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -50,26 +50,96 @@ jobs:
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort | tail -n1)
           "$APKSIGNER" verify --verbose --print-certs "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniTracks-Android
+          path: dist/UniTracks-*-android.apk
+          compression-level: 0
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet workload install maui-windows
+      - name: Import MSIX signing certificate
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_BASE64) -or [string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_PASSWORD)) {
+            throw 'Die Repository-Secrets WINDOWS_CERTIFICATE_BASE64 und WINDOWS_CERTIFICATE_PASSWORD müssen gesetzt sein.'
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'unitracks-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
+          try {
+            $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+            Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password | Out-Null
+          }
+          finally {
+            Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+          }
+      - name: Run tests
+        shell: pwsh
+        # Some tests expect German number formats, as on the machines the app is written for.
+        run: |
+          Set-Culture de-DE
+          dotnet test --project UniTracks.Tests/UniTracks.Tests.csproj
+      - name: Build signed MSIX bundle
+        shell: pwsh
+        # Overriding MauiTargetFrameworks keeps the other platforms' workloads out of the job.
+        run: ./scripts/build-release.ps1 -ExtraArguments '-p:MauiTargetFrameworks=net11.0-windows10.0.26100.0'
+      - name: Check MSIX signature
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem dist -Filter '*.msixbundle' | Select-Object -First 1
+          if (-not $bundle) { throw 'Kein MSIX-Bundle erzeugt.' }
+          $signature = Get-AuthenticodeSignature $bundle.FullName
+          if ($signature.Status -ne 'Valid') { throw "MSIX-Signatur ungültig: $($signature.StatusMessage)" }
+          Write-Host "MSIX signiert von $($signature.SignerCertificate.Subject) ($($signature.SignerCertificate.Thumbprint))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniTracks-Windows
+          path: dist/*
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep -o '<ApplicationDisplayVersion>[^<]*' UniTracks.Maui/UniTracks.Maui.csproj | cut -d'>' -f2)
-          APK="dist/UniTracks-${VERSION}-android.apk"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             TAG="$GITHUB_REF_NAME"
           else
             TAG="v${VERSION}"
           fi
-          NOTES="Signed Android release of UniTracks ${VERSION}.
+          NOTES="Signed release of UniTracks ${VERSION}.
 
-          **Install:** download \`UniTracks-${VERSION}-android.apk\` to your Android phone (Android 7.0 or newer) and open it. You may have to allow installation from this source.
+          **Android:** download \`UniTracks-${VERSION}-android.apk\` to your Android phone (Android 7.0 or newer) and open it. You may have to allow installation from this source.
 
-          **Deutsch:** Signierte Android-Version von UniTracks ${VERSION}. Lade \`UniTracks-${VERSION}-android.apk\` herunter und öffne sie auf dem Android-Gerät (Android 7.0 oder neuer). Eventuell musst du die Installation aus dieser Quelle erlauben.
+          **Windows:** download \`UniTracks.Maui_${VERSION}.0_x64_arm64.msixbundle\` (x64 and arm64) or \`UniTracks.Maui_${VERSION}.0_x64_arm64_bundle.msixupload\` for the Microsoft Store.
+
+          **Deutsch:** Signierte Version von UniTracks ${VERSION}. Lade \`UniTracks-${VERSION}-android.apk\` auf dein Android-Gerät (Android 7.0 oder neuer) oder das MSIX-Bundle für Windows herunter. Eventuell musst du die Installation aus dieser Quelle erlauben.
 
           Later releases install over this one without losing data."
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
+            gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "UniTracks ${VERSION}" --notes "$NOTES"
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "UniTracks ${VERSION}" --notes "$NOTES"
           fi
