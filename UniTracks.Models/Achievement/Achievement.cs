@@ -27,7 +27,7 @@ public record Achievement
         Target > 1 ? $"{Progress:0.#} / {Target:0.#}" : (IsUnlocked ? "Geschafft!" : "Noch offen");
 }
 
-/// <summary>Aggregated gamification state computed from the recorded trips.</summary>
+/// <summary>Aggregated gamification state computed from the recorded trips and the workouts from UniFit.</summary>
 public record GamificationStats
 {
     public int TotalTrips { get; init; }
@@ -37,6 +37,12 @@ public record GamificationStats
     public double LevelProgressFraction { get; init; }
     public int BestStreakDays { get; init; }
     public int CurrentStreakDays { get; init; }
+
+    /// <summary>Workouts from UniFit that count, after the daily limit.</summary>
+    public int WorkoutCount { get; init; }
+    public int WorkoutMinutes { get; init; }
+    public int WorkoutCoins { get; init; }
+
     public IReadOnlyList<Achievement> Achievements { get; init; } = Array.Empty<Achievement>();
 
     public string LevelLabel => $"Level {Level}";

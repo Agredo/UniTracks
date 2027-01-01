@@ -24,4 +24,8 @@
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 	<uses-sdk />
+	<!-- Ohne diesen Eintrag versteckt Android UniFit vor UniTracks. -->
+	<queries>
+		<package android:name="com.agredoapplication.unifit" />
+	</queries>
 </manifest>

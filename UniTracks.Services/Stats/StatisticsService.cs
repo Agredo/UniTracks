@@ -101,7 +101,7 @@ public class StatisticsService : IStatisticsService
             weeks.Add(new WeeklyDistance { WeekStart = weekStart, DistanceKm = km });
         }
 
-        int coinsEarned = CoinEconomy.ComputeEarned(stats.Trips, stats.Xp, stats.UnlockedAchievements);
+        int coinsEarned = CoinEconomy.ComputeEarned(stats);
 
         // Pace (s/km) per trip — only meaningful for trips with real distance and time.
         var tripPaces = trips

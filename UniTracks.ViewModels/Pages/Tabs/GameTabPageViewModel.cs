@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UniTracks.Games.Catalog;
 using UniTracks.Services.Game;
+using UniTracks.Services.UniFit;
 using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.ViewModels.Pages.Tabs;
@@ -24,7 +25,7 @@ public partial class GameTabPageViewModel : ObservableObject
     [ObservableProperty]
     private string coinsLabel = "0 🪙";
 
-    public GameTabPageViewModel(IGameCatalogService gameCatalogService, INavigationService navigation, ITutorialEngine tutorial)
+    public GameTabPageViewModel(IGameCatalogService gameCatalogService, INavigationService navigation, ITutorialEngine tutorial, IUniFitWorkoutImporter uniFitWorkouts)
     {
         this.tutorial = tutorial;
         this.gameCatalogService = gameCatalogService;
@@ -35,6 +36,8 @@ public partial class GameTabPageViewModel : ObservableObject
             Games.Add(game);
         }
 
+        // Workouts from UniFit can arrive while the tab is on screen.
+        uniFitWorkouts.Imported += async (_, _) => await RefreshAsync();
         _ = RefreshAsync();
     }
 

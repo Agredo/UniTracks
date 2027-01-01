@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using UniTracks.Data.Seeding;
 using UniTracks.Games.BaseCamp.Persistence;
 using UniTracks.Games.CityBuilder.Persistence;
+using UniTracks.Games.Shared.Persistence;
 using UniTracks.Games.TowerDefense.Persistence;
 using UniTracks.Models.Comparison;
 using UniTracks.Models.Constants;
@@ -34,6 +35,7 @@ public class SqliteDBContext : DbContext
     public DbSet<DefenseRunProgress> DefenseRunProgresses { get; set; }
     public DbSet<CampModule> CampModules { get; set; }
     public DbSet<CampLog> CampLogs { get; set; }
+    public DbSet<UniFitWorkout> UniFitWorkouts { get; set; }
 
     public DbContext Context => this;
     public string DatabasePath { get; }

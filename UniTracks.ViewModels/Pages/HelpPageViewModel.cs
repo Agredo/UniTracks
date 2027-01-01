@@ -220,7 +220,19 @@ public partial class HelpPageViewModel : ObservableObject
                        "• Pro Trip: 5 🪙.\n" +
                        "• Pro Kilometer: 10 🪙 × km × Anstrengungsfaktor.\n" +
                        "• Pro Level-Up: wachsend (100 × (2+3+…+Level)).\n" +
-                       "• Pro Errungenschaft: 25 🪙.",
+                       "• Pro Errungenschaft: 25 🪙.\n" +
+                       "• Pro Training aus UniFit: 5 🪙 plus 1 🪙 pro Minute.",
+            },
+            new HelpItem
+            {
+                Title = "Trainings aus UniFit",
+                Icon = "💪",
+                Body = "Hast du UniFit auf demselben Gerät, zählen deine Trainings auch hier. Schalte dafür in UniFit unter Einstellungen „Punkte für UniTracks“ ein.\n\n" +
+                       "• Münzen: 5 🪙 pro Training plus 1 🪙 pro Minute.\n" +
+                       "• XP: 2 pro Training plus 1 pro 10 Minuten.\n" +
+                       "• Streak: Ein Trainingstag ist ein aktiver Tag.\n" +
+                       "• Trainings zählen ab 2 Minuten, höchstens 120 Minuten am Tag.\n\n" +
+                       "UniFit gibt nur Datum und Dauer weiter, keine Übungen und keine Gewichte. Die Daten bleiben auf deinem Gerät. Was schon gezählt wurde, bleibt auch, wenn du den Schalter ausstellst oder UniFit löschst.",
             },
             new HelpItem
             {

@@ -48,4 +48,13 @@
     <DeviceCapability Name="location" />
   </Capabilities>
 
+  <!-- Hier liegt, was UniFit fuer UniTracks ablegt. Nur Apps desselben Publishers kommen an den Ordner. -->
+  <Extensions>
+    <Extension Category="windows.publisherCacheFolders">
+      <PublisherCacheFolders>
+        <Folder Name="AppBridge" />
+      </PublisherCacheFolders>
+    </Extension>
+  </Extensions>
+
 </Package>

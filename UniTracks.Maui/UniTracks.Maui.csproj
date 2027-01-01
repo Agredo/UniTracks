@@ -122,6 +122,7 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="$(MauiCommunityToolkitVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebugVersion)" />
 		<PackageReference Include="AgredoApplication.MVVM.Services.Maui" Version="$(AgredoMvvmServicesMauiVersion)" />
+		<PackageReference Include="AgredoApplication.Maui.AppBridge" Version="$(AgredoAppBridgeVersion)" />
 		<PackageReference Include="AgredoApplication.Maui.Nearby" Version="$(AgredoNearbyVersion)" />
 		<PackageReference Include="AgredoApplication.Maui.Onboarding" Version="$(AgredoOnboardingVersion)" />
 		<PackageReference Include="AgredoApplication.Maui.Tutorial" Version="$(AgredoTutorialVersion)" />

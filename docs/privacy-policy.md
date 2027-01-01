@@ -8,6 +8,7 @@ In short: Your trips stay on your device. UniTracks has no account, no ads and n
 
 **1. What UniTracks stores**
 Trips that you record: position, time, speed, altitude and accuracy, plus the name, sport and note of the trip. If you enter them, also your name, email address, height and weight. Game progress and app settings are stored as well. All profile details are optional.
+If you also use our app UniFit and switch on “Points for UniTracks” there, UniTracks stores the date and duration of your workouts too and gives you coins for them. For this, the two apps leave data for each other on your device. Nothing of it goes to the internet or to us.
 
 **2. Your location**
 UniTracks reads your location only while you record a trip. Windows, Android, iOS or macOS determines the position. The provider of your operating system may process data for this, and its privacy policy applies there. You can withdraw the permission in the system settings at any time.
@@ -51,6 +52,7 @@ Kurz gesagt: Deine Trips bleiben auf deinem Gerät. UniTracks hat kein Konto, ke
 
 **1. Was UniTracks speichert**
 Trips, die du aufzeichnest: Position, Zeit, Geschwindigkeit, Höhe und Genauigkeit, dazu Name, Sportart und Notiz des Trips. Wenn du sie einträgst, auch deinen Namen, deine E-Mail-Adresse, Größe und Gewicht. Außerdem Spielstände und App-Einstellungen. Alle Angaben im Profil sind freiwillig.
+Wenn du auch unsere App UniFit nutzt und dort „Punkte für UniTracks“ einschaltest, speichert UniTracks zusätzlich Datum und Dauer deiner Trainings und gibt dir dafür Münzen. Die beiden Apps legen die Daten dafür auf deinem Gerät füreinander ab. Nichts davon geht ins Internet oder an uns.
 
 **2. Dein Standort**
 UniTracks liest deinen Standort nur, während du einen Trip aufzeichnest. Die Position ermittelt Windows, Android, iOS oder macOS. Der Anbieter deines Betriebssystems kann dafür Daten verarbeiten, dort gilt seine Datenschutzerklärung. Die Freigabe kannst du jederzeit in den Systemeinstellungen zurücknehmen.

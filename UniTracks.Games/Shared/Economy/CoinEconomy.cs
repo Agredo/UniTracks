@@ -3,7 +3,7 @@ using UniTracks.Games.Shared.Persistence;
 namespace UniTracks.Games.Shared.Economy;
 
 /// <summary>
-/// Coin economy rules. Coins are earned through real activity (trips, achievements)
+/// Coin economy rules. Coins are earned through real activity (trips, workouts, achievements)
 /// and spent on buildings. The balance is always computed — never stored — so it
 /// can never drift out of sync with the underlying trip data.
 /// </summary>
@@ -32,27 +32,25 @@ public static class CoinEconomy
     /// per-trip-type effort factor (<see cref="TripTypeFactors"/>), so a 20 km bike ride earns
     /// far less than a 20 km run. Level-ups grant a growing bonus: 100×2 + 100×3 + … + 100×level.
     /// </summary>
-    public static int ComputeEarned(
-        IEnumerable<TripActivity> trips,
-        int xp,
-        int unlockedAchievements)
+    public static int ComputeEarned(ActivityStats stats)
     {
         int distanceCoins = 0;
         int tripCoins = 0;
-        foreach (var trip in trips)
+        foreach (var trip in stats.Trips)
         {
             distanceCoins += (int)Math.Floor(trip.DistanceKm * TripTypeFactors.For(trip.Category, trip.Identifier) * CoinsPerKm);
             tripCoins += CoinsPerTrip;
         }
 
-        int level = xp / XpPerLevel + 1;
+        int level = stats.Xp / XpPerLevel + 1;
         int levelBonus = level > 1 ? CoinsPerLevel * (level - 1) * (level + 2) / 2 : 0; // 100×(2+3+…+level)
 
         return StartingCoins
             + distanceCoins
             + tripCoins
+            + WorkoutEconomy.ComputeCoins(stats.Workouts)
             + levelBonus
-            + unlockedAchievements * CoinsPerAchievement;
+            + stats.UnlockedAchievements * CoinsPerAchievement;
     }
 
     public static int DemolitionRefund(int cost) => (int)Math.Floor(cost * DemolitionRefundFraction);

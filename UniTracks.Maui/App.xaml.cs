@@ -1,3 +1,4 @@
+using AgredoApplication.AppBridge;
 using AgredoApplication.Maui.Tutorial;
 using AgredoApplication.WhatsNew;
 using UniTracks.Data.Maintenance;
@@ -7,6 +8,7 @@ using UniTracks.Maui.Views.Pages;
 using UniTracks.Services.Comparison;
 using UniTracks.Services.Data;
 using UniTracks.Services.Sync;
+using UniTracks.Services.UniFit;
 using UniTracks.ViewModels.Guidance;
 
 namespace UniTracks.Maui
@@ -21,12 +23,17 @@ namespace UniTracks.Maui
         private readonly UniTracks.Services.Data.TripDistanceRecalculator distanceRecalculator;
         private readonly ITripFingerprintBackfill fingerprintBackfill;
         private readonly IReadOnlyList<IDataMigration> dataMigrations;
+        private readonly IAppBridge appBridge;
+        private readonly IUniFitWorkoutImporter uniFitWorkouts;
+        private bool isDatabaseReady;
 
         public App(
             DatabaseInitializer databaseInitializer,
             UniTracks.Services.Data.TripDistanceRecalculator distanceRecalculator,
             ITripFingerprintBackfill fingerprintBackfill,
             IEnumerable<IDataMigration> dataMigrations,
+            IAppBridge appBridge,
+            IUniFitWorkoutImporter uniFitWorkouts,
             IWelcomeService welcome,
             IWhatsNewPresenter whatsNew,
             TutorialHost tutorials,
@@ -48,6 +55,8 @@ namespace UniTracks.Maui
             this.distanceRecalculator = distanceRecalculator;
             this.fingerprintBackfill = fingerprintBackfill;
             this.dataMigrations = dataMigrations.ToList();
+            this.appBridge = appBridge;
+            this.uniFitWorkouts = uniFitWorkouts;
 
             // Seed the TripType catalog if the active repository is empty (relevant on iOS, where
             // the store is LiteDB and there is no EF Core HasData/migration seeding). The stores now
@@ -125,6 +134,9 @@ namespace UniTracks.Maui
                 CrashLog.Write($"Data migration failed: {exception}");
             }
 
+            isDatabaseReady = true;
+            _ = ConnectWithUniFitAsync();
+
             // Recalculate legacy metrics so old average-speed samples and smoothed distances cannot
             // keep disagreeing with the splits and overview.
             _ = distanceRecalculator.RecalculateAsync();
@@ -132,6 +144,39 @@ namespace UniTracks.Maui
             // Indexes every trip that predates the comparison feature. The compare page reports that
             // indexing is still running and shows whatever is already there.
             fingerprintBackfill.EnsureStarted();
+        }
+
+        /// <summary>UniFit only offers to share its workouts when it finds this app.</summary>
+        private async Task ConnectWithUniFitAsync()
+        {
+            try
+            {
+                await appBridge.AnnounceAsync();
+            }
+            catch (Exception exception)
+            {
+                CrashLog.Write($"Announcing to other apps failed: {exception}");
+            }
+
+            await ImportWorkoutsAsync();
+        }
+
+        private async Task ImportWorkoutsAsync()
+        {
+            // The start imports by itself, as soon as the migrations are through.
+            if (!isDatabaseReady)
+            {
+                return;
+            }
+
+            try
+            {
+                await uniFitWorkouts.ImportAsync();
+            }
+            catch (Exception exception)
+            {
+                CrashLog.Write($"Importing workouts from UniFit failed: {exception}");
+            }
         }
 
         private async Task ShowStartupNoticesAsync()
@@ -208,6 +253,9 @@ namespace UniTracks.Maui
         protected override Window CreateWindow(IActivationState? activationState)
         {
             var window = base.CreateWindow(activationState);
+
+            // Coming back from UniFit, on a phone as well as from the window next to this one.
+            window.Activated += async (_, _) => await ImportWorkoutsAsync();
 
 #if WINDOWS
             window.Title = "UniTracks";

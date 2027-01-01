@@ -7,7 +7,7 @@ namespace UniTracks.Services.Game;
 
 /// <summary>
 /// Adapts the trip repository + gamification computation to the games layer: coins are
-/// earned from distance (scaled per trip type), trips, level-ups and achievements —
+/// earned from distance (scaled per trip type), trips, workouts, level-ups and achievements —
 /// always computed, never stored.
 /// </summary>
 public class CoinService : ICoinService
@@ -41,6 +41,7 @@ public class CoinService : ICoinService
                 Category = t.TripType?.Category,
                 Identifier = t.TripType?.Identifier,
             }).ToList(),
+            Workouts = await gamificationService.GetWorkoutsAsync(),
             Xp = stats.Xp,
             UnlockedAchievements = stats.Achievements.Count(a => a.IsUnlocked),
             UnlockedAchievementIds = stats.Achievements.Where(a => a.IsUnlocked).Select(a => a.Id).ToList(),

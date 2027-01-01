@@ -1,3 +1,4 @@
+using AgredoApplication.Maui.AppBridge;
 using AgredoApplication.Maui.Nearby;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Views;
@@ -30,6 +31,7 @@ using UniTracks.Services.Location;
 using UniTracks.Services.Settings;
 using UniTracks.Services.Stats;
 using UniTracks.Services.Sync;
+using UniTracks.Services.UniFit;
 using UniTracks.ViewModels.Controls.Popups;
 using UniTracks.ViewModels.Pages;
 using UniTracks.ViewModels.Pages.Tabs;
@@ -73,6 +75,7 @@ public static class MauiProgram
                 });
             })
             .UseSkiaSharp()
+            .UseAgredoAppBridge(AppLink.UniTracks, options => options.AppleGroup = AppLink.AppleGroup)
             .UseAgredoNearby("_unitracks._tcp")
             .UseUniTracksGuidance(GetDisplayVersion())
             .ConfigureLifecycleEvents(events =>
@@ -195,6 +198,7 @@ public static class MauiProgram
         services.AddSingleton<IGpsDataStorageService, GpsDataStorageService>();
         services.AddSingleton<IGamificationService, GamificationService>();
         services.AddSingleton<IStatisticsService, StatisticsService>();
+        services.AddSingleton<IUniFitWorkoutImporter, UniFitWorkoutImporter>();
         services.AddSingleton<TripDistanceRecalculator>();
 
         // Kopien der Datenbank in der Dateien-App ablegen ("Speichern unter").

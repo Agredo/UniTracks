@@ -6,7 +6,10 @@ public record ActivityStats
     /// <summary>All recorded trips with their type info — drives per-type distance factors.</summary>
     public IReadOnlyList<TripActivity> Trips { get; init; } = Array.Empty<TripActivity>();
 
-    /// <summary>Gamification XP (⌊km⌋ + 2×trips) — determines level and level-up coin bonuses.</summary>
+    /// <summary>Workouts from UniFit that count, after the daily limit.</summary>
+    public IReadOnlyList<WorkoutActivity> Workouts { get; init; } = Array.Empty<WorkoutActivity>();
+
+    /// <summary>Gamification XP (⌊km⌋ + 2×trips, plus workouts) — determines level and level-up coin bonuses.</summary>
     public int Xp { get; init; }
 
     /// <summary>Number of unlocked achievements (base coin reward).</summary>

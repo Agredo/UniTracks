@@ -1,19 +1,26 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UniTracks.Models.Achievement;
 using UniTracks.Services.Stats;
+using UniTracks.Services.UniFit;
 
 namespace UniTracks.ViewModels.Pages.Tabs;
 
 public partial class AchievementsPageViewModel : ObservableObject
 {
+    private static readonly CultureInfo GermanCulture = CultureInfo.GetCultureInfo("de-DE");
+
     private readonly IGamificationService gamificationService;
 
-    public AchievementsPageViewModel(IGamificationService gamificationService)
+    public AchievementsPageViewModel(IGamificationService gamificationService, IUniFitWorkoutImporter uniFitWorkouts)
     {
         this.gamificationService = gamificationService;
-        _ = LoadAsync();
+
+        // The import runs while the page may already be on screen. Shell keeps the tab, so this
+        // subscription lives as long as the app.
+        uniFitWorkouts.Imported += async (_, _) => await LoadAsync();
     }
 
     [ObservableProperty]
@@ -43,7 +50,14 @@ public partial class AchievementsPageViewModel : ObservableObject
     [ObservableProperty]
     private int totalTrips;
 
-    public ObservableCollection<Achievement> Achievements { get; } = new();
+    /// <summary>What the workouts from UniFit have earned; empty as long as there are none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWorkouts))]
+    private string workoutText = string.Empty;
+
+    public bool HasWorkouts => WorkoutText.Length > 0;
+
+    public ObservableCollection<AchievementItem> Achievements { get; } = new();
 
     private async Task LoadAsync()
     {
@@ -58,11 +72,34 @@ public partial class AchievementsPageViewModel : ObservableObject
         CurrentStreakDays = stats.CurrentStreakDays;
         TotalDistanceKm = stats.TotalDistanceKm;
         TotalTrips = stats.TotalTrips;
+        WorkoutText = stats.WorkoutCount == 0
+            ? string.Empty
+            : string.Create(GermanCulture, $"{stats.WorkoutCount:N0} {(stats.WorkoutCount == 1 ? "Training" : "Trainings")} · {stats.WorkoutMinutes:N0} Minuten · {stats.WorkoutCoins:N0} 🪙");
 
-        Achievements.Clear();
-        foreach (var achievement in stats.Achievements)
+        ShowAchievements(stats.Achievements);
+    }
+
+    /// <summary>
+    /// The entries stay and only get new values. Exchanging one makes Windows scroll to it, and the
+    /// page refreshes each time it appears.
+    /// </summary>
+    private void ShowAchievements(IReadOnlyList<Achievement> achievements)
+    {
+        for (int i = 0; i < achievements.Count; i++)
         {
-            Achievements.Add(achievement);
+            if (i < Achievements.Count)
+            {
+                Achievements[i].Achievement = achievements[i];
+            }
+            else
+            {
+                Achievements.Add(new AchievementItem(achievements[i]));
+            }
+        }
+
+        while (Achievements.Count > achievements.Count)
+        {
+            Achievements.RemoveAt(Achievements.Count - 1);
         }
     }
 
