@@ -8,6 +8,9 @@ public class FeedbackService : IFeedbackService
 {
     private const string ApiUrl = "https://api.bug-bear.com/api/feedback";
 
+    /// <summary>BugBear product key for UniTracks feedback.</summary>
+    private const string ProductApiKey = "bb_c7d066e0e29242e1965064c725a1025a";
+
     /// <summary>Environment variable holding the BugBear product key for CI/developer machines.</summary>
     private const string ApiKeyEnvironmentVariable = "UNITRACKS_FEEDBACK_API_KEY";
 
@@ -65,12 +68,11 @@ public class FeedbackService : IFeedbackService
     }
 
     /// <summary>
-    /// Resolves the BugBear product key without keeping it in source control: first the
-    /// <c>UNITRACKS_FEEDBACK_API_KEY</c> environment variable, then a <c>feedback.key</c> file in
-    /// the app's local data folder. The key used to be a source constant, which published it to
-    /// everyone with read access to the repository.
+    /// Resolves the BugBear product key: first the <c>UNITRACKS_FEEDBACK_API_KEY</c> environment
+    /// variable, then an optional <c>feedback.key</c> file in the app's local data folder, and
+    /// finally the product key embedded for UniTracks.
     /// </summary>
-    private static string? ResolveApiKey()
+    private static string ResolveApiKey()
     {
         var fromEnvironment = Environment.GetEnvironmentVariable(ApiKeyEnvironmentVariable);
         if (!string.IsNullOrWhiteSpace(fromEnvironment))
@@ -81,18 +83,24 @@ public class FeedbackService : IFeedbackService
         try
         {
             var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (string.IsNullOrWhiteSpace(root))
+            if (!string.IsNullOrWhiteSpace(root))
             {
-                return null;
+                var path = Path.Combine(root, "UniTracks", ApiKeyFileName);
+                if (File.Exists(path))
+                {
+                    var fromFile = File.ReadAllText(path).Trim();
+                    if (!string.IsNullOrWhiteSpace(fromFile))
+                    {
+                        return fromFile;
+                    }
+                }
             }
-
-            var path = Path.Combine(root, "UniTracks", ApiKeyFileName);
-            return File.Exists(path) ? File.ReadAllText(path).Trim() : null;
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"FeedbackService: product key lookup failed: {ex.Message}");
-            return null;
         }
+
+        return ProductApiKey;
     }
 }

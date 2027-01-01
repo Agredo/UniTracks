@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "0.6.2",
+      "date": "2027-01-01",
+      "title": "Feedback kommt wieder an",
+      "changes": [
+        {
+          "kind": "fix",
+          "text": "Feedback aus der App wird wieder zugestellt. Wähle eine Kategorie, beschreibe kurz dein Anliegen und schick es direkt an uns."
+        }
+      ]
+    },
+    {
       "version": "0.6.1",
       "date": "2027-01-01",
       "title": "Training zählt mit",
