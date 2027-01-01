@@ -100,7 +100,14 @@ jobs:
           $bundle = Get-ChildItem dist -Filter '*.msixbundle' | Select-Object -First 1
           if (-not $bundle) { throw 'Kein MSIX-Bundle erzeugt.' }
           $signature = Get-AuthenticodeSignature $bundle.FullName
-          if ($signature.Status -ne 'Valid') { throw "MSIX-Signatur ungültig: $($signature.StatusMessage)" }
+          $expectedThumbprint = '727E15C7BE0E2740F464383F1D81FE6314C1F357'
+          if (-not $signature.SignerCertificate -or $signature.SignerCertificate.Thumbprint -ne $expectedThumbprint) {
+            throw "MSIX ist nicht mit dem erwarteten Zertifikat signiert: $($signature.StatusMessage)"
+          }
+          if ($signature.Status -in @('NotSigned', 'HashMismatch', 'NotSupportedFileFormat')) {
+            throw "MSIX-Signatur ungültig: $($signature.StatusMessage)"
+          }
+          # The runner has no trust chain for the self-signed certificate; the signer thumbprint verifies it.
           Write-Host "MSIX signiert von $($signature.SignerCertificate.Subject) ($($signature.SignerCertificate.Thumbprint))"
       - uses: actions/upload-artifact@v4
         with:
