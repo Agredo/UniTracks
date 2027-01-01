@@ -17,8 +17,8 @@
 		<ApplicationId>com.agredoapplication.unitracks</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>0.6.2</ApplicationDisplayVersion>
-		<ApplicationVersion>14</ApplicationVersion>
+		<ApplicationDisplayVersion>0.6.3</ApplicationDisplayVersion>
+		<ApplicationVersion>15</ApplicationVersion>
 
 		<DefaultLanguage>de-DE</DefaultLanguage>
 	</PropertyGroup>

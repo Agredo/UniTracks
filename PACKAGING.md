@@ -46,6 +46,12 @@ Name, Publisher und `PublisherDisplayName` (`Agredo Application`) stimmen mit de
   dotnet publish UniTracks.Maui\UniTracks.Maui.csproj -f net11.0-android -c Release -p:AndroidPackageFormat=apk
   ```
 - Ergebnis: `dist\UniTracks-<Version>-android.apk`
+- Auf GitHub baut `.github/workflows/release.yml` die signierte APK (und das Windows-Bundle).
+  Dafür im Repository unter **Settings → Secrets and variables → Actions** anlegen:
+  - `ANDROID_KEYSTORE_BASE64` – die Datei `UniTracks.Maui/unitracks.keystore` als Base64
+  - `ANDROID_KEYSTORE_PASSWORD` – das Keystore-Passwort
+  Die Secrets werden nie ins Repository geschrieben. Der Workflow lässt sich per `workflow_dispatch` oder
+  durch Pushen eines Tags `v*` starten.
 
 ## Windows MSIX
 
@@ -114,7 +120,7 @@ Zielarchitektur kompilieren.
 
 - Android/iOS: `ApplicationDisplayVersion` / `ApplicationVersion` in der csproj.
 - Windows: `Version` im `Package.appxmanifest` und in `app.manifest`, immer `<ApplicationDisplayVersion>.0`
-  (aktuell `0.6.2.0`). `scripts\build-release.ps1` bricht ab, wenn das nicht passt. Die vierte Stelle gehört dem Store.
+  (aktuell `0.6.3.0`). `scripts\build-release.ps1` bricht ab, wenn das nicht passt. Die vierte Stelle gehört dem Store.
 - Der Store nimmt jede Paketversion nur einmal an, vor jedem neuen Upload also anheben.
 - Früher stand im Manifest `1.0.0.2`. Wer so ein Paket direkt installiert hat, muss es vor der Store-Version
   deinstallieren, weil Windows sonst einen Rückschritt der Version ablehnt. Dabei gehen die Daten der App verloren,

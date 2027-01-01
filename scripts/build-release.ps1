@@ -14,7 +14,7 @@
 
     Die Version kommt aus UniTracks.Maui.csproj (ApplicationDisplayVersion) und
     Platforms\Windows\Package.appxmanifest (Identity Version). Beide muessen zusammenpassen
-    (0.6.2 -> 0.6.2.0), sonst bricht das Skript ab. Details in PACKAGING.md.
+    (0.6.3 -> 0.6.3.0), sonst bricht das Skript ab. Details in PACKAGING.md.
 
 .PARAMETER OutputDirectory
     Zielordner. Standard: <Repo>\dist.

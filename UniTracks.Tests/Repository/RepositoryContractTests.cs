@@ -24,6 +24,12 @@ namespace UniTracks.Tests.Repository;
 /// </summary>
 public sealed class RepositoryContractTests
 {
+    static RepositoryContractTests()
+    {
+        // Raw LiteDB seeding uses the prerelease build directly, so acknowledge it for this process.
+        global::LiteDB.LiteDBPragmas.I_AM_AWARE_MY_DATABASE_BREAKS_WHEN_I_USE_THIS();
+    }
+
     private static TowerUnlock Unlock(int index) => new()
     {
         ID = Guid.NewGuid(),

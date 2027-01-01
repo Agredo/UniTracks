@@ -9,6 +9,12 @@ namespace UniTracks.Data.LiteDB;
 
 public class LiteDatabase : ILiteDatabase
 {
+    static LiteDatabase()
+    {
+        // LiteDB 6 prerelease builds require an explicit acknowledgement before creating a database.
+        LiteDBPragmas.I_AM_AWARE_MY_DATABASE_BREAKS_WHEN_I_USE_THIS();
+    }
+
     public LDB Database { get; }
     public ILiteCollection<Location> Locations { get; }
     public string DatabasePath { get; }

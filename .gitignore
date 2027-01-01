@@ -23,6 +23,7 @@
 
 # Build-Ausgaben der Publish-Skripte
 /dist/
+/UniTracks.Maui/BundleArtifacts/
 
 # Build-Ausgaben der nativen iOS-Live-Activity (siehe scripts/build-liveactivity.sh)
 /native/build/

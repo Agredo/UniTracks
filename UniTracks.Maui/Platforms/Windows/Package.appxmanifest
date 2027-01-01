@@ -7,9 +7,9 @@
   IgnorableNamespaces="uap rescap">
 
   <!-- Identity from Partner Center (Store ID 9NL5QMDB8PJ3). Publisher must match the certificate
-       subject. The version follows ApplicationDisplayVersion (0.6.2 -> 0.6.2.0): the packaged app reads
+       subject. The version follows ApplicationDisplayVersion (0.6.3 -> 0.6.3.0): the packaged app reads
        its display version from here. The fourth section is reserved by the Store and has to stay 0. -->
-  <Identity Name="21006AgredoApplication.UniTracks" Publisher="CN=B267D9E1-E6F1-4B60-B1C1-BFA75BF2BF2B" Version="0.6.2.0" />
+  <Identity Name="21006AgredoApplication.UniTracks" Publisher="CN=B267D9E1-E6F1-4B60-B1C1-BFA75BF2BF2B" Version="0.6.3.0" />
 
   <mp:PhoneIdentity PhoneProductId="ABE6DE39-9A57-4C5E-851E-4B5271BF8C11" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

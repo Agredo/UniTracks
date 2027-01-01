@@ -1,6 +1,17 @@
 {
   "releases": [
     {
+      "version": "0.6.3",
+      "date": "2027-01-01",
+      "title": "Frisch aktualisiert",
+      "changes": [
+        {
+          "kind": "improvement",
+          "text": "Die mitgelieferten Bibliotheken sind auf dem neuesten Stand. Das macht die App stabiler und bereitet den Weg für weitere Verbesserungen."
+        }
+      ]
+    },
+    {
       "version": "0.6.2",
       "date": "2027-01-01",
       "title": "Feedback kommt wieder an",
